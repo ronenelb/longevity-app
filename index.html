@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<title>Longevity</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Longevity">
+
+<base target="_top">
+<meta charset="utf-8">
+<meta name="theme-color" content="#0b0f14">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#0b0f14; --surface:#121922; --surface2:#17202b; --line:#1f2a36; --grid:#1c2631;
+    --ink:#e8eef5; --ink2:#b8c4d1; --muted:#7f8ea0;
+    --accent:#3ad1c5; --good:#34d399; --warn:#fbbf24; --crit:#f87171;
+    --good-bg:#34d39922; --warn-bg:#fbbf2422; --crit-bg:#f8717122;
+    --protein:#60a5fa; --fiber:#34d399; --plants:#a78bfa; --series-1:#3ad1c5;
+    --c-easy:#60a5fa; --c-mod:#fbbf24; --c-hard:#fb7185; --c-str:#a78bfa;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; font-size:15px; }
+  body { background:radial-gradient(1200px 500px at 85% -10%, #133a4a55, transparent 60%), var(--bg); min-height:100vh; }
+  .wrap { max-width:520px; margin:0 auto; padding:14px 14px calc(96px + env(safe-area-inset-bottom)); }
+  .num { font-family:var(--mono); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; margin:4px 2px 14px; }
+  header h1 { font-size:22px; margin:0; font-weight:700; }
+  header .sub { color:var(--muted); font-size:12px; margin-top:2px; }
+  .sync { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .sync i { width:7px; height:7px; border-radius:50%; background:var(--good); box-shadow:0 0 8px var(--good); }
+  .card { background:linear-gradient(180deg,var(--surface2),var(--surface)); border:1px solid var(--line); border-radius:18px; padding:14px; margin-bottom:12px; }
+  .h { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+  .h b { font-size:14px; } .h span { font-size:11px; color:var(--muted); }
+  .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+
+  /* hero */
+  .hero { display:grid; grid-template-columns:128px 1fr; gap:14px; align-items:center; }
+  .ring { position:relative; width:128px; height:128px; }
+  .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .ring .arc { transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); filter:drop-shadow(0 0 6px var(--st)); }
+  .ring .c { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .ring .c b { font-size:38px; line-height:1; }
+  .ring .c small { font-size:10px; color:var(--muted); margin-top:4px; letter-spacing:.06em; }
+  .state { display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:16px; color:var(--st); }
+  .state i { width:9px; height:9px; border-radius:50%; background:var(--st); box-shadow:0 0 10px var(--st); }
+  .act { font-size:13px; color:var(--ink2); line-height:1.5; margin-top:6px; }
+
+  /* vitals */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .vit { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
+  .vit .v { font-size:24px; font-weight:700; margin-top:2px; } .vit .v small { font-size:11px; color:var(--muted); font-weight:500; font-family:system-ui; }
+  .vit .d { font-size:11px; margin-top:1px; } .vit svg { width:100%; height:24px; display:block; margin-top:4px; direction:ltr; }
+  .up { color:var(--good); } .down { color:var(--crit); } .flat { color:var(--muted); }
+
+  /* nutrition */
+  .nut { display:grid; grid-template-columns:118px 1fr; gap:14px; align-items:center; }
+  .rings { width:118px; height:118px; } .rings svg { width:100%; height:100%; transform:rotate(-90deg); }
+  .rings .arc { transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); }
+  .leg div { display:flex; align-items:center; gap:8px; font-size:13px; margin:5px 0; }
+  .leg i { width:10px; height:10px; border-radius:3px; flex:none; }
+  .leg b { margin-inline-start:auto; font-size:13px; } .leg span { color:var(--muted); }
+  .meals { margin-top:10px; border-top:1px solid var(--line); }
+  .meal { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--grid); font-size:13px; }
+  .meal:last-child { border:0; } .meal span { color:var(--muted); font-size:12px; white-space:nowrap; }
+  .addbtn { width:100%; margin-top:10px; padding:12px; border-radius:12px; border:1px dashed var(--accent); background:#3ad1c511; color:var(--accent); font-size:15px; font-weight:600; cursor:pointer; }
+
+  /* week bars */
+  .prog { margin:9px 0; } .prog .t { display:flex; justify-content:space-between; font-size:13px; }
+  .prog .t span { color:var(--muted); font-size:12px; }
+  .track { height:6px; background:var(--grid); border-radius:3px; margin-top:5px; overflow:hidden; }
+  .track i { display:block; height:100%; border-radius:3px; background:var(--accent); transition:width 1s ease; }
+
+  /* longevity stats */
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .st { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
+  .st .v { font-size:22px; font-weight:700; margin:4px 0 2px; } .st .s { font-size:11px; color:var(--ink2); line-height:1.35; }
+
+  /* insight */
+  .ins { border-color:#3ad1c544; background:linear-gradient(135deg,#0f2a2e,var(--surface)); }
+  .ins .q { font-size:15px; line-height:1.5; } .ins .q b { color:var(--accent); }
+  .ins .n { font-size:11px; color:var(--muted); margin-top:6px; }
+  .nudge { display:flex; gap:8px; font-size:13px; color:var(--ink2); line-height:1.45; padding:8px 0 0; border-top:1px solid var(--grid); margin-top:8px; }
+
+  /* bottom bar */
+  .bar { position:fixed; inset-inline:0; bottom:0; z-index:10; padding:8px 18px calc(8px + env(safe-area-inset-bottom));
+         background:#0b0f14ee; backdrop-filter:blur(12px); border-top:1px solid var(--line); display:flex; justify-content:space-around; align-items:center; }
+  .bar a, .bar button { color:var(--muted); text-decoration:none; font-size:11px; display:flex; flex-direction:column; align-items:center; gap:2px; background:none; border:0; cursor:pointer; min-width:56px; }
+  .bar a.on { color:var(--accent); } .bar .ic { font-size:20px; line-height:1; }
+  .bar .fab { width:58px; height:58px; border-radius:50%; background:var(--accent); color:#04201d; font-size:30px; font-weight:400; margin-top:-30px; box-shadow:0 6px 20px #3ad1c566; justify-content:center; }
+
+  /* bottom sheet */
+  .scrim { position:fixed; inset:0; background:#000a; z-index:20; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .scrim.on { opacity:1; pointer-events:auto; }
+  .sheet { position:fixed; inset-inline:0; bottom:0; z-index:21; max-height:92vh; overflow:auto; background:var(--surface); border-radius:22px 22px 0 0; border-top:1px solid var(--line);
+           padding:10px 16px calc(18px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:transform .28s cubic-bezier(.2,.8,.2,1); max-width:560px; margin:0 auto; }
+  .sheet.on { transform:none; }
+  .grab { width:40px; height:4px; border-radius:2px; background:var(--line); margin:0 auto 12px; }
+  .sheet h2 { font-size:17px; margin:0 0 10px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  input, textarea { width:100%; padding:11px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font-size:16px; font-family:inherit; }
+  textarea { min-height:84px; resize:vertical; }
+  .tb { display:flex; gap:8px; margin-top:8px; }
+  .tb label, .tb button { flex:1; text-align:center; padding:11px 4px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink2); font-size:14px; cursor:pointer; }
+  .tb .rec { border-color:var(--crit); color:var(--crit); }
+  .primary { width:100%; margin-top:12px; padding:14px; border:0; border-radius:14px; background:var(--accent); color:#04201d; font-size:16px; font-weight:700; cursor:pointer; }
+  .primary:disabled { opacity:.5; }
+  .msg { text-align:center; font-size:13px; color:var(--muted); min-height:18px; margin-top:8px; } .msg.err { color:var(--crit); }
+  .prev { position:relative; margin-top:10px; } .prev img { width:100%; border-radius:12px; display:block; max-height:240px; object-fit:cover; }
+  .prev button { position:absolute; top:8px; left:8px; width:30px; height:30px; border-radius:50%; border:0; background:#000b; color:#fff; cursor:pointer; }
+  .types { display:flex; gap:6px; overflow-x:auto; margin:10px 0; }
+  .types button { flex:none; padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink2); font-size:13px; cursor:pointer; }
+  .types button.on { background:var(--accent); color:#04201d; border-color:var(--accent); }
+  .tot { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; }
+  .tot div { background:var(--bg); border-radius:10px; padding:8px 2px; font-size:11px; color:var(--muted); }
+  .tot input { padding:2px; border:0; border-bottom:1px dashed var(--line); border-radius:0; background:transparent; text-align:center; font-size:18px; font-weight:700; font-family:var(--mono); }
+  .tot b { display:block; font-size:18px; color:var(--ink); font-family:var(--mono); }
+  .items { margin-top:8px; } .items div { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid var(--grid); font-size:13px; }
+  .items span { color:var(--muted); font-size:12px; white-space:nowrap; }
+  .chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; } .chips span { font-size:12px; padding:3px 9px; border-radius:999px; background:#a78bfa22; color:#d8cbff; }
+  .tag { font-size:10px; padding:1px 6px; border-radius:6px; background:var(--crit-bg); color:var(--crit); margin-inline-start:4px; }
+  .note { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.5; }
+  #loading { padding:80px 0; text-align:center; color:var(--muted); }
+  .skel { height:14px; border-radius:7px; background:linear-gradient(90deg,var(--grid),var(--line),var(--grid)); background-size:200% 100%; animation:sk 1.2s infinite; margin:10px auto; width:60%; }
+  @keyframes sk { to { background-position:-200% 0; } }
+  bdi { unicode-bidi:isolate; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1 id="hello">Longevity</h1><div class="sub" id="date"></div></div>
+    <div class="sync"><i></i><span id="sync"></span></div>
+  </header>
+  <div id="loading"><div class="skel"></div><div class="skel" style="width:40%"></div><div style="margin-top:12px">טוען…</div></div>
+  <div id="app" style="display:none">
+    <div class="card"><div class="hero" id="hero"></div></div>
+    <div class="g2" id="vitals" style="margin-bottom:12px"></div>
+    <div class="card" id="food"></div>
+    <div class="card" id="insight" style="display:none"></div>
+    <div class="card" id="week"></div>
+    <div class="card" id="long"></div>
+  </div>
+</div>
+
+<nav class="bar">
+  <a href="#" class="on" id="nHome"><span class="ic">◉</span>בית</a>
+  <a href="#" id="nLog"><span class="ic">✎</span>יומן</a>
+  <button class="fab" id="nAdd" aria-label="הוספת ארוחה">+</button>
+  <a href="#" id="nDash"><span class="ic">▤</span>דשבורד</a>
+  <a href="#" id="nSheet"><span class="ic">▦</span>גיליון</a>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="grab"></div>
+  <div id="sForm">
+    <h2 id="sTitle">מה אכלת?</h2>
+    <textarea id="fText" placeholder="למשל: 2 ביצים, פרוסת לחם מלא, סלט עם טחינה, קוטג' 5%"></textarea>
+    <div class="tb">
+      <button type="button" id="fMic" style="display:none">🎤 הכתבה</button>
+      <label for="fCam">📷 צילום</label><input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+      <label for="fGal">🖼 גלריה</label><input type="file" id="fGal" accept="image/*" hidden>
+    </div>
+    <div class="prev" id="fPrev" style="display:none"><img id="fImg" alt="תמונת הארוחה"><button type="button" id="fRm" aria-label="הסרת התמונה">✕</button></div>
+    <div class="row" style="margin-top:10px">
+      <input type="date" id="fDate" aria-label="תאריך"><input type="time" id="fTime" aria-label="שעה">
+    </div>
+    <button class="primary" id="fGo">✨ ניתוח</button>
+  </div>
+  <div id="sRes" style="display:none"></div>
+  <div class="msg" id="fMsg"></div>
+</div>
+
+<script>
+/* PWA bridge: google.script.run -> POST to the Longevity API with the access key. */
+window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html' };
+(() => {
+  const API = 'https://script.google.com/macros/s/AKfycbw4SypENuvvgTe30omYcPYHxo1bbR33R4OK28D9e0QUpCA8yghZYbw7OwO_D1W7dNvqRQ/exec', TK = 'longevity_key', CACHE = 'longevity_data';
+  // A key can arrive in the URL hash (#k=..., from the setup QR). The hash never reaches a server.
+  const m = location.hash.match(/[#&]k=([0-9a-f]{64})/);
+  if (m) { localStorage.setItem(TK, m[1]); history.replaceState(null, '', location.pathname + location.search); window.__KEY_SAVED__ = true; }
+  addEventListener('hashchange', () => { if (/[#&]k=[0-9a-f]{64}/.test(location.hash)) location.reload(); });
+
+  function keyPrompt(msg) {
+    if (document.getElementById('pwaKey')) return;
+    const d = document.createElement('div');
+    d.id = 'pwaKey';
+    d.innerHTML = `<div style="position:fixed;inset:0;z-index:9999;background:rgba(5,8,12,.94);display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;direction:rtl;color:#e6edf3">
+      <div style="max-width:360px;width:100%;background:#121821;border:1px solid #243040;border-radius:18px;padding:22px">
+        <div style="font-size:20px;font-weight:700;margin-bottom:6px">🔑 מפתח גישה</div>
+        <div style="font-size:14px;color:#9fb0c3;line-height:1.5;margin-bottom:14px">${msg || 'הדבק את מפתח הגישה (64 תווים) מדף ההתקנה במחשב.'}</div>
+        <input id="pwaKeyIn" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste key"
+          style="width:100%;box-sizing:border-box;font:14px ui-monospace,monospace;padding:12px;border-radius:10px;border:1px solid #2c3a4d;background:#0b0f14;color:#e6edf3">
+        <button id="pwaKeyOk" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#3ddc97;color:#06210f;font-weight:700;font-size:16px">שמור</button>
+      </div></div>`;
+    document.body.appendChild(d);
+    document.getElementById('pwaKeyOk').onclick = () => {
+      const v = document.getElementById('pwaKeyIn').value.trim().toLowerCase();
+      if (!/^[0-9a-f]{64}$/.test(v)) { alert('המפתח צריך להיות 64 תווים (0-9, a-f)'); return; }
+      localStorage.setItem(TK, v); location.reload();
+    };
+  }
+
+  async function call(action, arg) {
+    const token = localStorage.getItem(TK);
+    if (!token) { keyPrompt(); throw new Error('נדרש מפתח גישה'); }
+    let j;
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, action, arg }) });
+      j = await r.json();
+    } catch (e) { throw new Error(navigator.onLine ? 'השרת לא זמין, נסה שוב' : 'אין חיבור לאינטרנט'); }
+    if (!j.ok) {
+      if (j.error === 'unauthorized') { localStorage.removeItem(TK); keyPrompt('המפתח לא התקבל. הדבק מפתח תקין.'); }
+      throw new Error(j.error || 'שגיאה');
+    }
+    if (action === 'getDashboardData') try { localStorage.setItem(CACHE, JSON.stringify(j.result)); } catch (e) {}
+    return j.result;
+  }
+
+  let first = true;
+  function makeRun(ok, fail) {
+    return new Proxy({}, { get(_, k) {
+      if (k === 'withSuccessHandler') return f => makeRun(f, fail);
+      if (k === 'withFailureHandler') return f => makeRun(ok, f);
+      return arg => {
+        // First dashboard load: draw the cached copy at once, then redraw with fresh data.
+        if (k === 'getDashboardData' && first) {
+          first = false;
+          const c = localStorage.getItem(CACHE);
+          if (c && ok) setTimeout(() => { try { ok(JSON.parse(c)); } catch (e) {} }, 0);
+        }
+        call(k, arg).then(r => ok && ok(r), e => { if (fail) fail(e); else console.error(e); });
+      };
+    }});
+  }
+  window.google = { script: { run: makeRun() } };
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if (window.__KEY_SAVED__) addEventListener('load', () => {
+    const t = document.createElement('div');
+    t.textContent = navigator.standalone ? 'המפתח נשמר ✓' : 'המפתח נשמר ✓  עכשיו: שתף ← הוסף למסך הבית';
+    t.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:9998;background:#3ddc97;color:#06210f;font:600 15px system-ui;padding:12px 14px;border-radius:12px;text-align:center;direction:rtl';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 7000);
+  });
+})();
+</script>
+<script>
+/* Shared dashboard logic: data prep, metrics and Dashboard renderers. Included by Dashboard.html and Home.html. */
+/* ===================== data loading ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ===================== helpers ===================== */
+const num = v => { if (v === undefined || v === null || v === '') return NaN; const n = parseFloat(String(v).replace(/[^\d.\-]/g, '')); return n; };
+const ok = v => Number.isFinite(v);
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+const sd = a => { if (a.length < 2) return NaN; const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+const parseD = s => { const m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const fmtD = d => d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+const r1 = v => Math.round(v * 10) / 10;
+const signed = (v, digits = 0) => { const f = digits ? r1(v) : Math.round(v); return `<bdi dir="ltr">${f > 0 ? '+' : ''}${f}</bdi>`; };
+const hm2min = s => { const m = String(s || '').match(/(\d{1,2}):(\d{2})/); if (!m) return NaN; let v = +m[1] * 60 + +m[2]; if (v < 12 * 60) v += 24 * 60; return v; }; // bedtime: after-midnight counts as late evening
+const min2hm = v => { v = Math.round(v) % (24 * 60); return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); };
+
+function spark(vals) {
+  vals = vals.filter(ok);
+  if (vals.length < 2) return '';
+  const w = 100, h = 28, mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
+  const pts = vals.map((v, i) => [i / (vals.length - 1) * w, h - 3 - (v - mn) / r * (h - 6)]);
+  const [lx, ly] = pts[pts.length - 1];
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--series-1)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${lx}" cy="${ly}" r="2.5" fill="var(--series-1)"/></svg>`;
+}
+
+const wakeMin = s => { const m = String(s || '').match(/(\d{1,2}):(\d{2})/); if (!m) return NaN; let v = +m[1] * 60 + +m[2]; if (v < 18 * 60) v += 24 * 60; return v; }; // wake time on the same axis as bed (minutes from the previous midnight)
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* profile tab: field | value. Recognised fields: sex (male/female), birth_year, birth_date (yyyy-mm-dd), age, height_cm */
+let PROFILE = {};
+function readProfile(rows) {
+  const p = {};
+  rows.forEach(r => { const k = String(r.field || '').trim().toLowerCase(); if (k) p[k] = String(r.value || '').trim(); });
+  let age = NaN;
+  const bd = parseD(p.birth_date);
+  if (bd) { const t = new Date(); age = t.getFullYear() - bd.getFullYear() - ((t.getMonth() < bd.getMonth() || (t.getMonth() === bd.getMonth() && t.getDate() < bd.getDate())) ? 1 : 0); }
+  else if (ok(num(p.birth_year))) age = new Date().getFullYear() - num(p.birth_year) - 0.5;
+  else if (ok(num(p.age))) age = num(p.age);
+  const s = (p.sex || '').toLowerCase();
+  const sex = /^(m|male|גבר|ז|זכר)$/.test(s) ? 'm' : /^(f|female|אישה|נ|נקבה)$/.test(s) ? 'f' : '';
+  return { age, sex, raw: p };
+}
+const yearsTxt = d => Math.abs(d) < 0.5 ? 'בערך שווה' : `${d < 0 ? 'צעיר' : 'מבוגר'} ב-${r1(Math.abs(d))} שנים`;
+const needAge = what => `<div class="empty">כדי לחשב ${what} צריך גיל: הוסף בלשונית <b>profile</b> בגיליון שורה <bdi dir="ltr">birth_year</bdi> עם שנת הלידה.</div>`;
+
+/* ===================== render ===================== */
+let D, daily, range = 30;
+/* shared by Dashboard and Home: parse the sheet rows into D / daily / PROFILE */
+function prepare(data) {
+  D = data;
+  daily = (data.daily || []).map(r => ({
+    date: parseD(r.date),
+    sleepScore: num(r.sleep_score), sleepH: num(r.sleep_hours),
+    hrv: num(r.hrv_last_night_ms), hrvWeek: num(r.hrv_weekly_avg_ms), hrvStatus: r.hrv_status,
+    rhr: num(r.resting_hr), stress: num(r.avg_stress), bb: num(r.body_battery_high),
+    steps: num(r.steps), mod: num(r.moderate_min), vig: num(r.vigorous_min),
+    bed: hm2min(r.sleep_start), wake: wakeMin(r.sleep_end),
+    deep: num(r.deep_min), rem: num(r.rem_min), light: num(r.light_min), awake: num(r.awake_min),
+    fitAge: num(r.fitness_age),
+  })).filter(r => r.date).sort((a, b) => a.date - b.date);
+  PROFILE = readProfile(data.profile || []);
+}
+function render(data) {
+  prepare(data);
+  $('#loading').style.display = 'none';
+  $('#app').style.display = '';
+  $('#sub').textContent = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' }) + (data.generated ? ' · עודכן ' + data.generated.slice(11) : '');
+  $('#back').onclick = e => { e.preventDefault(); if (window.PWA_ROUTES) location.href = PWA_ROUTES.home; else if (data.appUrl) window.top.location.href = data.appUrl; };
+
+  if (!daily.length) { $('#hero').innerHTML = '<div class="empty">עוד אין נתונים מגרמין.</div>'; return; }
+  [renderReadiness, renderTiles, renderWeek, renderAge, renderTraining, renderSleep, renderFood, renderWhy, renderTrends, renderBody, renderBench, renderLabs]
+    .forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+  $$('#range button').forEach(b => b.onclick = () => { $$('#range button').forEach(x => x.classList.toggle('on', x === b)); range = +b.dataset.d; renderTrends(); });
+  wireNav();
+}
+
+/* baseline = days 8–67 before the latest day; recent = last 7 days */
+function windows(key) {
+  const n = daily.length;
+  const recent = daily.slice(Math.max(0, n - 7)).map(d => d[key]).filter(ok);
+  const base = daily.slice(Math.max(0, n - 67), Math.max(0, n - 7)).map(d => d[key]).filter(ok);
+  return { recent, base, bm: mean(base), bsd: sd(base), rm: mean(recent) };
+}
+const lastWith = key => { for (let i = daily.length - 1; i >= 0; i--) if (ok(daily[i][key])) return daily[i]; return null; };
+
+/* ---------- readiness ---------- */
+function readiness() {
+  const h = windows('hrv'), r = windows('rhr'), b = windows('bed');
+  const lastH = lastWith('hrv'), lastR = lastWith('rhr'), lastS = lastWith('sleepScore');
+  const zNight = lastH && ok(h.bsd) ? (lastH.hrv - h.bm) / h.bsd : 0;
+  const zWeek = ok(h.bsd) ? (h.rm - h.bm) / h.bsd : 0;
+  const rhrD = lastR ? lastR.rhr - r.bm : 0;
+  const sleep = lastS ? lastS.sleepScore : NaN;
+  let st, label, action;
+  if (zNight < -1.5 || rhrD > 5 || sleep < 55) { st = 'crit'; label = 'התאוששות נמוכה היום'; action = 'פעולה להיום: מנוחה פעילה – הליכה, מוביליטי, פילאטיס קל. שינה מוקדמת.'; }
+  else if (zWeek < -0.5 || zNight < -1 || rhrD > 3 || sleep < 70) { st = 'warn'; label = 'מוכנות חלקית'; action = 'פעולה להיום: אימון קל או בינוני. עדיפות להירדם מוקדם יותר.'; }
+  else { st = 'good'; label = 'מוכן לעומס'; action = 'פעולה להיום: יום טוב לאימון איכות או כוח כבד.'; }
+  const parts = [];
+  if (lastH) parts.push(`HRV הלילה ${lastH.hrv} ms, ממוצע 7 ימים ${Math.round(h.rm)} מול Baseline של ${Math.round(h.bm)} (${signed(h.rm - h.bm)}).`);
+  if (lastR) parts.push(`דופק במנוחה ${lastR.rhr} (${signed(rhrD)} מהרגיל).`);
+  if (ok(sleep)) parts.push(`ציון שינה ${sleep}.`);
+  const lateBed = ok(b.rm) && ok(b.bm) && b.rm - b.bm > 20 ? { avg: b.rm, by: b.rm - b.bm } : null;
+  if (lateBed) parts.push(`שים לב: בשבוע האחרון נרדמת בממוצע ב-${min2hm(lateBed.avg)}, כ-${Math.round(lateBed.by)} דקות מאוחר מהרגיל שלך.`);
+  // 0–100 readiness estimate: HRV vs baseline (night + week), resting HR drift, sleep score. Same inputs as the status above.
+  let score = 72 + 8 * clamp(zNight, -3, 2) + 6 * clamp(zWeek, -3, 2) - 2.5 * clamp(rhrD, -4, 12) + (ok(sleep) ? 0.35 * (sleep - 75) : 0);
+  score = Math.round(clamp(score, st === 'good' ? 67 : 0, st === 'crit' ? 44 : st === 'warn' ? 66 : 100));
+  return { st, label, action, parts, score, lateBed, h, r, lastH, lastR, rhrD };
+}
+function renderReadiness() {
+  const { st, label, action, parts, score } = readiness();
+  const icons = { good: '✓', warn: '!', crit: '✕' };
+  const el = $('#hero');
+  el.style.setProperty('--st', `var(--${st})`); el.style.setProperty('--st-bg', `var(--${st}-bg)`);
+  const C = 2 * Math.PI * 40;
+  const ring = `<div class="ring" role="img" aria-label="ציון מוכנות ${score} מתוך 100"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="var(--grid)" stroke-width="9"/><circle cx="46" cy="46" r="40" fill="none" stroke="var(--st)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C * score / 100} ${C}"/></svg><div><b>${score}</b><small>מוכנות</small></div></div>`;
+  el.innerHTML = `${ring}<div><div class="badge"><span class="dot" aria-hidden="true"></span>${icons[st]} ${label}</div><p>${parts.join(' ')}</p><div class="action">${action}</div></div>`;
+}
+
+/* ---------- tonight tiles ---------- */
+function vsBase(v, w, unit = '', digits = 0, invert = false) {
+  if (!ok(v) || !ok(w.bm)) return '';
+  const d = v - w.bm;
+  if (ok(w.bsd) && Math.abs(d) < w.bsd * 0.3) return `כמו הרגיל (${digits ? r1(w.bm) : Math.round(w.bm)}${unit})`;
+  return `${signed(d, digits)}${unit} מול ה-Baseline`;
+}
+function renderTiles() {
+  const last14 = key => daily.slice(-14).map(d => d[key]);
+  const t = (lbl, key, unit, digits = 0, fmt) => {
+    const row = lastWith(key); if (!row) return '';
+    const v = row[key], w = windows(key);
+    const shown = fmt ? fmt(v) : (digits ? r1(v) : v);
+    const delta = fmt ? (ok(w.bm) ? `ממוצע: ${fmt(w.bm)}` : '') : vsBase(v, w, '', digits);
+    return `<div class="card tile"><div class="lbl">${lbl}</div><div class="val">${shown}<small> ${unit}</small></div><div class="delta">${delta}</div>${spark(last14(key))}</div>`;
+  };
+  $('#tiles').innerHTML = [
+    t('HRV לילה', 'hrv', 'ms'),
+    t('דופק במנוחה', 'rhr', 'bpm'),
+    t('ציון שינה', 'sleepScore', '/100'),
+    t('משך שינה', 'sleepH', 'שעות', 1),
+    t('שעת הירדמות', 'bed', '', 0, min2hm),
+    t('Body Battery שיא', 'bb', ''),
+  ].join('');
+}
+
+/* ---------- week ---------- */
+function dedupeActivities(list) {
+  const out = [];
+  list.forEach(a => {
+    const dup = out.find(b => b.date === a.date && b.type === a.type && Math.abs(hm2min(b.start_time) - hm2min(a.start_time)) <= 5);
+    if (!dup) out.push(a);
+  });
+  return out;
+}
+function renderWeek() {
+  const lastDate = daily[daily.length - 1].date;
+  const from = new Date(lastDate); from.setDate(from.getDate() - 6);
+  const wk = daily.filter(d => d.date >= from);
+  const acts = dedupeActivities((D.activities || []).map(a => ({ ...a, d: parseD(a.date) })).filter(a => a.d && a.d >= from && a.d <= lastDate));
+  const strength = acts.filter(a => /strength/.test(a.type)).length;
+  const cardio = acts.filter(a => /run|bik|cycl|swim|hiit|row|walk|hik/.test(a.type)).length;
+  const intensity = wk.reduce((s, d) => s + (ok(d.mod) ? d.mod : 0) + 2 * (ok(d.vig) ? d.vig : 0), 0);
+  const steps = mean(wk.map(d => d.steps).filter(ok));
+  const sleepAvg = mean(wk.map(d => d.sleepH).filter(ok));
+  const bedSd = sd(wk.map(d => d.bed).filter(ok));
+  const w = (lbl, val, unit, pct, goal) => `<div class="card tile"><div class="lbl">${lbl}</div><div class="val">${val}<small> ${unit}</small></div><div class="delta">${goal}</div><div class="bar" role="img" aria-label="${Math.round(pct)}% מהיעד"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div></div>`;
+  $('#week').innerHTML = [
+    w('דקות מאמץ', Math.round(intensity), 'דק\'', intensity / 150 * 100, 'יעד 150 (עצים נספר כפול)'),
+    w('אימוני כוח', strength, 'אימונים', strength / 2 * 100, 'יעד 2 בשבוע'),
+    w('אימוני סיבולת', cardio, 'אימונים', cardio / 3 * 100, 'ריצה, רכיבה, שחייה, HIIT'),
+    w('צעדים (ממוצע)', ok(steps) ? Math.round(steps).toLocaleString('he-IL') : '–', '', steps / 8000 * 100, 'יעד 8,000 ביום'),
+    w('שינה (ממוצע)', ok(sleepAvg) ? r1(sleepAvg) : '–', 'שעות', sleepAvg / 7 * 100, 'יעד 7 שעות ומעלה'),
+    w('סדירות הירדמות', ok(bedSd) ? '±' + Math.round(bedSd) : '–', 'דק\'', ok(bedSd) ? Math.max(0, 100 - Math.max(0, bedSd - 30) * 2) : 0, 'יעד: עד ±30 דק\''),
+  ].join('');
+}
+
+/* ---------- trend charts ---------- */
+const CW = () => (window.innerWidth < 600 ? 330 : 480);
+function rolling(arr, n) { return arr.map((_, i) => { const s = arr.slice(Math.max(0, i - n + 1), i + 1).filter(ok); return s.length >= Math.min(3, n) ? mean(s) : NaN; }); }
+function lineChart({ id, title, sub, data, series, band, unit, digits = 0, fmt }) {
+  const W = CW(), H = 170, P = { l: 38, r: 34, t: 8, b: 20 };
+  const all = series.flatMap(s => data.map(d => d[s.key])).filter(ok);
+  if (all.length < 2) return `<div class="card"><div class="chart-head"><b>${title}</b><span>${sub}</span></div><div class="empty">אין מספיק נתונים בטווח הזה.</div></div>`;
+  if (band) all.push(band[0], band[1]);
+  let mn = Math.min(...all), mx = Math.max(...all); const pad = (mx - mn) * 0.12 || 1; mn -= pad; mx += pad;
+  const x = i => P.l + i / Math.max(1, data.length - 1) * (W - P.l - P.r);
+  const y = v => P.t + (1 - (v - mn) / (mx - mn)) * (H - P.t - P.b);
+  const f = v => fmt ? fmt(v) : (digits ? r1(v) : Math.round(v));
+  let g = [mn + pad, (mn + mx) / 2, mx - pad].map(t => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${P.l - 6}" y="${y(t) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${f(t)}</text>`).join('');
+  [0, Math.floor((data.length - 1) / 2), data.length - 1].forEach(i => { g += `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="var(--muted)">${fmtD(data[i].date)}</text>`; });
+  if (band) g += `<rect x="${P.l}" width="${W - P.l - P.r}" y="${y(band[1])}" height="${Math.max(0, y(band[0]) - y(band[1]))}" fill="var(--band)"/><text x="${W - P.r - 4}" y="${y(band[1]) + 11}" text-anchor="end" font-size="10" fill="var(--muted)">הטווח הרגיל שלך</text>`;
+  series.forEach(s => {
+    const pts = data.map((d, i) => ok(d[s.key]) ? [x(i), y(d[s.key])] : null);
+    let path = '', pen = false;
+    pts.forEach(p => { if (!p) { pen = false; return; } path += (pen ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); pen = true; });
+    if (s.dots) pts.forEach(p => { if (p) g += `<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="${s.color}"/>`; });
+    else g += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (s.label !== false) {
+      let li = -1; for (let i = pts.length - 1; i >= 0; i--) if (pts[i]) { li = i; break; }
+      if (li >= 0) g += `<circle cx="${pts[li][0]}" cy="${pts[li][1]}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/><text x="${pts[li][0] + 7}" y="${pts[li][1] + 4}" font-size="11" font-weight="600" fill="var(--ink)">${f(data[li][s.key])}</text>`;
+    }
+  });
+  g += `<line class="xh" y1="${P.t}" y2="${H - P.b}" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/><rect class="hit" x="${P.l}" y="0" width="${W - P.l - P.r}" height="${H}" fill="transparent"/>`;
+  const legend = series.length > 1 ? `<div class="legend">${series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>` : '';
+  setTimeout(() => wireHover(id, data, series, unit, W, P, f), 0);
+  return `<div class="card"><div class="chart-head"><b>${title}</b><span>${sub}</span></div><div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${g}</svg><div class="tip"></div></div>${legend}</div>`;
+}
+function wireHover(id, data, series, unit, W, P, f) {
+  const box = document.getElementById(id); if (!box) return;
+  const svg = box.querySelector('svg'), tip = box.querySelector('.tip'), xh = svg.querySelector('.xh'), hit = svg.querySelector('.hit');
+  if (!hit) return;
+  hit.addEventListener('pointermove', e => {
+    const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(data.length - 1, Math.round((vx - P.l) / (W - P.l - P.r) * (data.length - 1))));
+    const px = P.l + i / Math.max(1, data.length - 1) * (W - P.l - P.r);
+    xh.setAttribute('x1', px); xh.setAttribute('x2', px); xh.style.display = '';
+    tip.style.display = 'block'; tip.style.left = (px / W * r.width) + 'px'; tip.style.top = '20px';
+    tip.textContent = fmtD(data[i].date) + ' · ' + series.filter(s => ok(data[i][s.key])).map(s => (series.length > 1 ? s.name + ' ' : '') + f(data[i][s.key])).join(' · ') + (unit ? ' ' + unit : '');
+  });
+  hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; xh.style.display = 'none'; });
+}
+function renderTrends() {
+  const dd = daily.slice(-range);
+  const hrv7 = rolling(daily.map(d => d.hrv), 7).slice(-range);
+  const data = dd.map((d, i) => ({ ...d, hrv7: hrv7[i] }));
+  const hb = windows('hrv'), rb = windows('rhr');
+  const band = w => ok(w.bsd) ? [w.bm - w.bsd, w.bm + w.bsd] : null;
+  const cutoff = data[0].date;
+  const body = (D.body || []).map(b => ({ date: parseD(b.date), weight: num(b.weight_kg), fat: num(b.body_fat_pct), sys: num(b.bp_systolic), dia: num(b.bp_diastolic) }))
+    .filter(b => b.date && b.date >= cutoff).sort((a, b) => a.date - b.date);
+  const weights = body.filter(b => ok(b.weight)), bp = body.filter(b => ok(b.sys));
+  const charts = [
+    lineChart({ id: 'c_hrv', title: 'HRV לילה', sub: 'ms · גבוה = טוב', data, band: band(hb), unit: 'ms',
+      series: [{ key: 'hrv', name: 'לילה', color: 'var(--soft)', dots: true, label: false }, { key: 'hrv7', name: 'ממוצע 7 ימים', color: 'var(--series-1)', width: 2.5 }] }),
+    lineChart({ id: 'c_rhr', title: 'דופק במנוחה', sub: 'bpm · נמוך = טוב', data, band: band(rb), unit: 'bpm', series: [{ key: 'rhr', color: 'var(--series-1)' }] }),
+    lineChart({ id: 'c_sleep', title: 'משך שינה', sub: 'שעות', data, unit: 'שעות', digits: 1, series: [{ key: 'sleepH', color: 'var(--series-1)' }] }),
+    lineChart({ id: 'c_bed', title: 'שעת הירדמות', sub: 'נמוך בגרף = מוקדם יותר', data, unit: '', fmt: min2hm, series: [{ key: 'bed', color: 'var(--series-1)' }] }),
+    lineChart({ id: 'c_weight', title: 'משקל', sub: 'ק"ג · משקל Garmin', data: weights, unit: 'ק"ג', digits: 1, series: [{ key: 'weight', color: 'var(--series-1)' }] }),
+    bp.length >= 2
+      ? lineChart({ id: 'c_bp', title: 'לחץ דם', sub: 'mmHg', data: bp, unit: 'mmHg', series: [{ key: 'sys', name: 'סיסטולי', color: 'var(--series-1)' }, { key: 'dia', name: 'דיאסטולי', color: 'var(--series-2)' }] })
+      : `<div class="card"><div class="chart-head"><b>לחץ דם</b><span>mmHg</span></div><div class="empty">עוד אין מדידות. אפשר לרשום בלשונית "גוף ולחץ דם" באפליקציה, פעם בשבוע בבוקר.</div></div>`,
+  ];
+  $('#trends').innerHTML = charts.join('');
+}
+
+/* ---------- body composition ---------- */
+function renderBody() {
+  const b = (D.body || []).map(r => ({ date: parseD(r.date), t: r.time || '', weight: num(r.weight_kg), fat: num(r.body_fat_pct), muscle: num(r.muscle_mass_kg), waist: num(r.waist_cm) }))
+    .filter(r => r.date).sort((a, c) => a.date - c.date || String(a.t).localeCompare(String(c.t)));
+  const last = k => { const rs = b.filter(r => ok(r[k])); return rs.length ? rs[rs.length - 1] : null; };
+  const first = k => b.find(r => ok(r[k]));
+  const tile = (lbl, k, unit, note) => {
+    const l = last(k), f = first(k);
+    if (!l) return `<div class="card tile"><div class="lbl">${lbl}</div><div class="val">–</div><div class="delta">${note}</div></div>`;
+    const ch = f && f !== l ? `${signed(l[k] - f[k], 1)} ${unit} מאז ${fmtD(f.date)}` : 'מדידה ראשונה';
+    return `<div class="card tile"><div class="lbl">${lbl}</div><div class="val">${r1(l[k])}<small> ${unit}</small></div><div class="delta">${ch}<br>${note}</div></div>`;
+  };
+  $('#bodytiles').innerHTML = [
+    tile('משקל', 'weight', 'ק"ג', 'מסתכלים על ממוצע שבועי'),
+    tile('% שומן (BIA)', 'fat', '%', 'טוב למגמה, פחות למספר מוחלט'),
+    tile('מסת שריר שלד', 'muscle', 'ק"ג', 'המטרה: יציב או עולה'),
+  ].join('');
+}
+
+/* ---------- benchmarks ---------- */
+const BENCH = [
+  ['vo2max', 'VO2max (ריצה)', ''], ['vo2max_cycling', 'VO2max (רכיבה)', ''],
+  ['grip_left_kg', 'אחיזה שמאל', 'ק"ג'], ['grip_right_kg', 'אחיזה ימין', 'ק"ג'],
+  ['dead_hang_sec', 'תלייה ממתח', 'שנ\''], ['pushups_max', 'שכיבות סמיכה', ''],
+  ['sit_to_stand_30s', 'קימה מכיסא (30 שנ\')', ''], ['air_squats_2min', 'סקוואט (2 דק\')', ''],
+  ['plank_sec', 'פלאנק', 'שנ\''], ['single_leg_balance_sec', 'רגל אחת, עיניים עצומות', 'שנ\''],
+  ['sitting_rising_score', 'Sitting-Rising', '/10'], ['farmer_carry_sec', 'Farmer Carry', 'שנ\''],
+  ['cooper_12min_m', 'מבחן קופר', 'מ\''],
+];
+function renderBench() {
+  const rows = (D.benchmarks || []).map(r => ({ ...r, d: parseD(r.date) })).filter(r => r.d).sort((a, b) => a.d - b.d);
+  if (!rows.length) { $('#bench').innerHTML = '<div class="empty">עוד אין מבחנים.</div>'; return; }
+  const cur = rows[rows.length - 1], prev = rows.length > 1 ? rows[rows.length - 2] : null;
+  const lines = BENCH.filter(([k]) => ok(num(cur[k])) || (prev && ok(num(prev[k])))).map(([k, name, unit]) => {
+    const c = num(cur[k]), p = prev ? num(prev[k]) : NaN;
+    let ch = '<span class="sub">Baseline</span>';
+    if (ok(c) && ok(p)) { const d = c - p; ch = d === 0 ? '<span class="sub">— ללא שינוי</span>' : `<span style="color:${d > 0 ? 'var(--good)' : 'var(--crit)'}">${d > 0 ? '▲' : '▼'} ${signed(d, 1)}</span>`; }
+    return `<tr><td>${name}</td>${prev ? `<td>${ok(p) ? p + ' ' + unit : '–'}</td>` : ''}<td><b>${ok(c) ? c : '–'}</b> ${ok(c) ? unit : ''}</td><td>${ch}</td></tr>`;
+  });
+  const next = new Date(cur.d); next.setMonth(next.getMonth() + 3);
+  $('#bench').innerHTML = `<table><tr><th>מבחן</th>${prev ? `<th>${fmtD(prev.d)}</th>` : ''}<th>${fmtD(cur.d)}</th><th>שינוי</th></tr>${lines.join('')}</table>
+    <div class="sub" style="margin-top:8px">מדידה חוזרת מומלצת: ${next.toLocaleDateString('he-IL', { month: 'long', year: 'numeric' })}, באותו סדר ובאותם תנאים.</div>`;
+}
+
+/* ---------- labs ---------- */
+const LAB_GROUPS = [
+  ['מטבולי', ['HbA1c', 'Glucose (fasting)']],
+  ['שומנים ולב', ['LDL', 'HDL', 'Triglycerides', 'Non-HDL Cholesterol', 'Lp(a)', 'ApoB']],
+  ['כליות', ['Creatinine', 'eGFR', 'Urea', 'Urine Albumin/Creatinine Ratio']],
+  ['כבד', ['ALT', 'AST', 'GGT', 'Alkaline Phosphatase']],
+  ['דם וברזל', ['Hemoglobin', 'RDW', 'WBC', 'Platelets', 'Ferritin']],
+  ['הורמונים', ['Testosterone Total', 'TSH', 'PSA']],
+];
+const WANTED = [['hs-CRP', 'דלקת. הערך האחרון שחסר לחישוב גיל ביולוגי (PhenoAge)'], ['ApoB', 'סיכון לבבי, חשוב במיוחד עם Lp(a) מוגבר'], ['Insulin', 'רגישות לאינסולין'], ['Vitamin D', ''], ['B12', ''], ['SHBG', 'לפרש את הטסטוסטרון']];
+function rangeStatus(v, ref) {
+  ref = String(ref || '').trim(); let m;
+  if (!ok(v) || !ref) return 'na';
+  if ((m = ref.match(/^([\d.]+)\s*-\s*([\d.]+)$/))) return v < +m[1] ? 'lo' : v > +m[2] ? 'hi' : 'ok';
+  if ((m = ref.match(/^<\s*([\d.]+)$/))) return v >= +m[1] ? 'hi' : 'ok';
+  if ((m = ref.match(/^>\s*([\d.]+)$/))) return v <= +m[1] ? 'lo' : 'ok';
+  return 'na';
+}
+function renderLabs() {
+  const all = (D.labs || []).map(r => ({ ...r, d: parseD(r.date), v: num(r.value) })).filter(r => r.d);
+  if (!all.length) { $('#labs').innerHTML = '<div class="empty">עוד אין תוצאות.</div>'; return; }
+  const byTest = {};
+  all.forEach(r => { (byTest[r.test] = byTest[r.test] || []).push(r); });
+  Object.values(byTest).forEach(a => a.sort((x, y) => x.d - y.d));
+  const label = { ok: 'בטווח', hi: 'מעל הטווח', lo: 'מתחת לטווח' };
+  const flagged = [];
+  let html = '';
+  LAB_GROUPS.forEach(([g, tests]) => {
+    const rows = tests.filter(t => byTest[t]).map(t => {
+      const hist = byTest[t], l = hist[hist.length - 1], p = hist.length > 1 ? hist[hist.length - 2] : null;
+      const st = rangeStatus(l.v, l.reference_range);
+      if (st === 'hi' || st === 'lo') flagged.push(t);
+      const chip = st === 'na' ? '' : `<span class="chip ${st}">${label[st]}</span>`;
+      const prevTxt = p && ok(p.v) ? `<span class="sub">קודם: ${p.value} (${fmtD(p.d)})</span>` : '';
+      return `<tr><td>${t}</td><td><b>${l.value}</b> <span class="sub">${l.unit || ''}</span><br>${prevTxt}</td><td class="sub">${l.reference_range || ''}</td><td>${chip}</td><td class="sub">${fmtD(l.d)}</td></tr>`;
+    });
+    if (rows.length) html += `<div class="labgroup"><h3>${g}</h3><table><tr><th>בדיקה</th><th>ערך אחרון</th><th>טווח</th><th></th><th>תאריך</th></tr>${rows.join('')}</table></div>`;
+  });
+  const missing = WANTED.filter(([t]) => !Object.keys(byTest).some(k => k.toLowerCase().includes(t.toLowerCase().replace('hs-', ''))));
+  const top = flagged.length ? `<p style="margin:0 0 12px">${flagged.length} ערכים אחרונים מחוץ לטווח הייחוס: <b>${flagged.join(', ')}</b>. כדאי להראות לרופא.</p>` : '<p style="margin:0 0 12px">כל הערכים האחרונים בטווח הייחוס.</p>';
+  const miss = missing.length ? `<div class="missing"><b>עוד לא נבדק:</b> ${missing.map(([t, w]) => `<span style="white-space:nowrap">${t}</span>` + (w ? ` <span class="sub">(${w})</span>` : '')).join('<span class="sub"> · </span>')}</div>` : '';
+  $('#labs').innerHTML = top + html + miss;
+}
+
+/* ===================== biological age & VO2max ===================== */
+/* FRIEND registry, treadmill VO2max (ml/kg/min) percentiles by age decade (Kaminsky et al., Mayo Clin Proc 2015). */
+const VO2_PCT = [10, 25, 50, 75, 90, 95];
+const VO2_NORMS = {
+  m: { 20: [32.1, 40.1, 48.0, 55.2, 61.8, 66.3], 30: [30.2, 35.9, 42.4, 49.2, 56.5, 59.8], 40: [26.8, 31.9, 37.8, 45.0, 52.1, 55.6],
+       50: [22.8, 27.1, 32.6, 39.7, 45.6, 50.7], 60: [20.8, 23.7, 28.2, 34.5, 40.3, 43.0], 70: [18.4, 20.4, 24.4, 30.4, 36.6, 39.7] },
+  f: { 20: [25.3, 30.5, 37.6, 44.7, 51.3, 56.0], 30: [21.1, 25.3, 30.2, 36.1, 41.4, 45.8], 40: [18.6, 22.1, 26.7, 32.4, 38.4, 41.7],
+       50: [17.3, 19.9, 23.4, 27.6, 32.0, 35.9], 60: [15.5, 17.2, 20.0, 23.8, 27.0, 29.4], 70: [14.0, 15.6, 18.3, 20.8, 23.1, 24.1] },
+};
+const decade = age => clamp(Math.floor(age / 10) * 10, 20, 70);
+function vo2Percentile(v, age, sex) {
+  const t = VO2_NORMS[sex][decade(age)];
+  if (v <= t[0]) return { p: 10, txt: 'מתחת ל-10' };
+  if (v >= t[5]) return { p: 97, txt: 'מעל 95' };
+  for (let i = 1; i < t.length; i++) if (v <= t[i]) { const p = VO2_PCT[i - 1] + (v - t[i - 1]) / (t[i] - t[i - 1]) * (VO2_PCT[i] - VO2_PCT[i - 1]); return { p, txt: String(Math.round(p)) }; }
+}
+/* "VO2max age": the age at which your value is the median (50th percentile) */
+function vo2Age(v, sex) {
+  const pts = Object.entries(VO2_NORMS[sex]).map(([d, t]) => [+d + 5, t[2]]);
+  if (v >= pts[0][1]) return { v: 25, txt: 'מתחת ל-25' };
+  if (v <= pts[pts.length - 1][1]) return { v: 75, txt: 'מעל 75' };
+  for (let i = 1; i < pts.length; i++) if (v >= pts[i][1]) { const a = pts[i - 1][0] + (pts[i - 1][1] - v) / (pts[i - 1][1] - pts[i][1]) * 10; return { v: a, txt: String(Math.round(a)) }; }
+}
+
+/* Levine PhenoAge (Aging 2018): 9 blood markers + age. Units converted to the paper's (g/L, µmol/L, mmol/L, mg/dL CRP). */
+function latestLab(re) {
+  const rows = (D.labs || []).filter(r => re.test(r.test) && ok(num(r.value))).map(r => ({ ...r, d: parseD(r.date), v: num(r.value) })).filter(r => r.d).sort((a, b) => a.d - b.d);
+  return rows.length ? rows[rows.length - 1] : null;
+}
+const PHENO_INPUTS = [
+  ['alb', 'Albumin', /^albumin$/i], ['cr', 'Creatinine', /^creatinine$/i], ['glu', 'Glucose', /glucose/i],
+  ['crp', 'hs-CRP', /crp/i], ['lym', 'Lymphocytes %', /lymphocytes\s*%/i], ['mcv', 'MCV', /^mcv$/i],
+  ['rdw', 'RDW', /^rdw/i], ['alp', 'Alkaline Phosphatase', /alkaline phosphatase|^alp$/i], ['wbc', 'WBC', /^wbc$/i],
+];
+function phenoAge(x, age) {
+  const xb = -19.907 - 0.0336 * x.alb * 10 + 0.0095 * x.cr * 88.42 + 0.1953 * x.glu / 18.016 + 0.0954 * Math.log(x.crp / 10)
+    - 0.0120 * x.lym + 0.0268 * x.mcv + 0.3306 * x.rdw + 0.00188 * x.alp + 0.0554 * x.wbc + 0.0804 * age;
+  const M = 1 - Math.exp(-Math.exp(xb) * (Math.exp(120 * 0.0076927) - 1) / 0.0076927);
+  return 141.50225 + Math.log(-0.00553 * Math.log(1 - M)) / 0.090165;
+}
+
+function renderAge() {
+  const { age, sex } = PROFILE;
+  const cards = [];
+
+  /* VO2max */
+  const bm = (D.benchmarks || []).map(r => ({ d: parseD(r.date), run: num(r.vo2max), bike: num(r.vo2max_cycling) })).filter(r => r.d && (ok(r.run) || ok(r.bike))).sort((a, b) => a.d - b.d);
+  const lastB = bm[bm.length - 1];
+  const vo2 = lastB ? (ok(lastB.run) ? lastB.run : lastB.bike) : NaN;
+  if (!ok(vo2)) cards.push(`<div class="card"><div class="kicker">VO2max</div><div class="empty">עוד אין מדידה. אפשר לרשום מהשעון במסך "מבחני כושר".</div></div>`);
+  else if (!sex) cards.push(`<div class="card"><div class="kicker">VO2max</div><div class="big">${vo2}</div><div class="empty">הוסף sex בלשונית profile לחישוב אחוזון.</div></div>`);
+  else {
+    const va = vo2Age(vo2, sex);
+    let body = '';
+    if (ok(age)) {
+      const pc = vo2Percentile(vo2, age, sex), t = VO2_NORMS[sex][decade(age)], max = t[5] * 1.12, pos = v => clamp(v / max * 100, 0, 100);
+      const at80 = vo2 * Math.pow(0.9, Math.max(0, 80 - age) / 10);
+      const need80 = VO2_NORMS[sex][70][2];
+      body = `<div class="kicker">אחוזון ${pc.txt} לגילך (${decade(age)}–${decade(age) + 9})</div>
+        <div class="gauge" aria-hidden="true">${[[t[2], '50'], [t[3], '75'], [t[5], '95']].map(([v, l]) => `<div class="mk" style="left:${pos(v)}%"><span>${l}%</span></div>`).join('')}<div class="you" style="left:${pos(vo2)}%"><span>${vo2}</span></div></div>
+        <div class="expl">בקצב ירידה טיפוסי של כ-10% לעשור, בגיל 80 תגיע לכ-<b>${Math.round(at80)}</b>. החציון ל${sex === 'm' ? 'גברים' : 'נשים'} בני 70–79 הוא ${need80}, וזה בערך מה שעצמאות מלאה דורשת (מדרגות, טיול, הרמת נכד).</div>`;
+    } else body = needAge('אחוזון לגיל');
+    cards.push(`<div class="card"><div class="kicker">VO2max · כושר לב-ריאה</div>
+      <div class="big">${vo2}<small> ml/kg/min</small></div>
+      <div><span class="pill good">גיל VO2max: ${va.txt}</span></div>${body}
+      <div class="src">נורמות: FRIEND Registry. בעבודה של Mandsager ב-JAMA (2018, 122 אלף נבדקים) הסיכון לתמותה ירד עם כל עלייה בכושר, בלי תקרה.</div></div>`);
+  }
+
+  /* PhenoAge */
+  const x = {}, missing = [], dates = [];
+  PHENO_INPUTS.forEach(([k, name, re]) => { const r = latestLab(re); if (r) { x[k] = r.v; dates.push(r.d); } else missing.push(name); });
+  let pbody;
+  if (!ok(age)) pbody = (missing.length ? `<div class="expl">חסר בבדיקות: <b>${missing.join(', ')}</b>.</div>` : '') + needAge('PhenoAge');
+  else if (missing.length === 0) {
+    const pa = phenoAge(x, age), diff = pa - age;
+    pbody = `<div class="big">${r1(pa)}<small> שנים</small></div><div><span class="pill ${diff <= 0 ? 'good' : diff < 3 ? 'warn' : 'crit'}">${yearsTxt(diff)} מהגיל בפועל</span></div>`;
+  } else if (missing.length === 1 && missing[0] === 'hs-CRP') {
+    const at = c => phenoAge({ ...x, crp: c }, age) - age;
+    pbody = `<div class="expl">כל הסמנים קיימים חוץ מ-<b>hs-CRP</b>. כך תצא התוצאה, לפי ערך ה-CRP:</div>
+      <div class="whatif">${[[0.3, 'נמוך מאוד'], [1, 'נמוך'], [3, 'מוגבר']].map(([c, l]) => `<div>CRP ${c} · ${l}<b>${yearsTxt(at(c))}</b></div>`).join('')}</div>
+      <div class="expl">הפרש מהגיל הכרונולוגי. בבדיקת הדם הבאה כדאי לבקש hs-CRP.</div>`;
+  } else pbody = `<div class="expl">חסר בבדיקות: <b>${missing.join(', ')}</b>.</div>`;
+  cards.push(`<div class="card"><div class="kicker">גיל ביולוגי מבדיקות דם · PhenoAge</div>${pbody}
+    <div class="src">Levine et al., Aging 2018. מבוסס על 9 סמנים: אלבומין, קריאטינין, גלוקוז, CRP, לימפוציטים, MCV, RDW, ALP ו-WBC. כל אחד מהם נלקח מהבדיקה האחרונה.</div></div>`);
+
+  /* Garmin fitness age */
+  const fa = daily.filter(d => ok(d.fitAge));
+  if (fa.length) {
+    const l = fa[fa.length - 1], m30 = fa.find(d => d.date >= new Date(l.date.getTime() - 30 * 864e5));
+    const ch = m30 && m30 !== l ? l.fitAge - m30.fitAge : NaN;
+    cards.push(`<div class="card"><div class="kicker">גיל כושר · Garmin</div><div class="big">${r1(l.fitAge)}<small> שנים</small></div>
+      <div>${ok(age) ? `<span class="pill ${l.fitAge <= age ? 'good' : 'warn'}">${yearsTxt(l.fitAge - age)} מהגיל בפועל</span> ` : ''}${ok(ch) ? `<span class="pill">${signed(ch, 1)} ב-30 יום</span>` : ''}</div>
+      <div class="tile">${spark(fa.slice(-60).map(d => d.fitAge))}</div>
+      <div class="expl">Garmin מחשבת אותו מ-VO2max, דופק במנוחה, דקות מאמץ ו-BMI. כדאי להסתכל על המגמה ולא על הערך של יום בודד.</div></div>`);
+  }
+  $('#agecards').innerHTML = cards.join('');
+}
+
+/* ===================== training: zones, volume, load ===================== */
+const ZONE_KEYS = [
+  { key: 'easy', name: 'קל / Zone 2', color: 'var(--c-easy)' },
+  { key: 'mod', name: 'בינוני / Zone 3', color: 'var(--c-mod)' },
+  { key: 'hard', name: 'עצים / Zone 4–5', color: 'var(--c-hard)' },
+  { key: 'str', name: 'כוח ופילאטיס', color: 'var(--c-str)' },
+];
+function hrMax() {
+  const seen = Math.max(0, ...(D.activities || []).map(a => num(a.max_hr)).filter(ok));
+  const tanaka = ok(PROFILE.age) ? 208 - 0.7 * PROFILE.age : 0;
+  return Math.max(seen, tanaka) || 180;
+}
+function classify(a, hm) {
+  if (/strength|pilates|yoga|mobility/.test(a.type)) return 'str';
+  if (/hiit|interval/.test(a.type)) return 'hard'; // rests pull the average HR down, so classify by type
+  const p = num(a.avg_hr) / hm;
+  if (!ok(p)) return 'easy';
+  return p < 0.75 ? 'easy' : p < 0.85 ? 'mod' : 'hard';
+}
+function weekStart(d) { const s = new Date(d); s.setDate(s.getDate() - s.getDay()); s.setHours(0, 0, 0, 0); return s; } // weeks start on Sunday
+function renderTraining() {
+  const hm = hrMax();
+  const acts = dedupeActivities((D.activities || []).map(a => ({ ...a, d: parseD(a.date), min: num(a.duration_min) })).filter(a => a.d && ok(a.min)));
+  acts.forEach(a => a.zone = classify(a, hm));
+  const end = daily[daily.length - 1].date, w0 = weekStart(end);
+  const weeks = [];
+  for (let i = 7; i >= 0; i--) { const s = new Date(w0); s.setDate(s.getDate() - 7 * i); weeks.push({ s, label: fmtD(s), easy: 0, mod: 0, hard: 0, str: 0 }); }
+  acts.forEach(a => { const w = weeks.find(w => a.d >= w.s && a.d < new Date(w.s.getTime() + 7 * 864e5)); if (w) w[a.zone] += a.min; });
+  const firstAct = acts.length ? Math.min(...acts.map(a => a.d)) : end;
+  const shown = weeks.filter(w => w.s.getTime() + 7 * 864e5 > firstAct);
+
+  const chart = stackedBars({ id: 'c_zones', title: 'דקות אימון בשבוע לפי אזור', sub: `דופק מקסימלי ${Math.round(hm)} · השבוע הנוכחי עדיין חלקי`,
+    rows: shown, keys: ZONE_KEYS, unit: 'דק\'', goal: { v: 150, label: 'Zone 2: יעד 150–180' }, goalKey: 'easy' });
+
+  /* polarisation over the last 4 full+current weeks, cardio only */
+  const last4 = weeks.slice(-4), cardio = k => last4.reduce((s, w) => s + w[k], 0);
+  const tot = cardio('easy') + cardio('mod') + cardio('hard'), easyPct = tot ? cardio('easy') / tot * 100 : NaN, hardPct = tot ? cardio('hard') / tot * 100 : NaN;
+  const pol = `<div class="card"><div class="chart-head"><b>התפלגות 80/20</b><span>4 שבועות אחרונים, סיבולת בלבד</span></div>
+    ${ok(easyPct) ? `<div class="big">${Math.round(easyPct)}%<small> קל</small></div>
+    <div class="bar" style="height:12px;display:flex;direction:ltr">${['easy', 'mod', 'hard'].map(k => `<i style="width:${cardio(k) / tot * 100}%;background:var(--c-${k});border-radius:0"></i>`).join('')}</div>
+    <div class="legend">${ZONE_KEYS.slice(0, 3).map(z => `<span><i style="background:${z.color}"></i>${z.name} ${Math.round(cardio(z.key) / tot * 100)}%</span>`).join('')}</div>
+    <div class="expl">${easyPct >= 75 ? 'חלוקה מקוטבת טובה: רוב הנפח קל, והעצים מרוכז.' : easyPct >= 60 ? 'קרוב, אבל יותר מדי זמן באזור האמצע ("אפור"). כדאי להאט את האימונים הקלים כך שאפשר לדבר בשטף.' : 'רוב הנפח בעצימות בינונית ומעלה. כדאי להוסיף אימוני Zone 2 ארוכים ולשמור את העצים ל-1–2 אימונים בשבוע.'}
+    ${hardPct < 5 ? ' כדאי לשלב פעם בשבוע אינטרוולים של 4×4 דק\' (פרוטוקול נורווגי) לשיפור VO2max.' : ''}</div>` : '<div class="empty">אין מספיק אימוני סיבולת.</div>'}
+    <div class="src">Seiler: ספורטאי סיבולת מובילים מתאמנים כ-80% מהזמן בעצימות נמוכה. הסיווג כאן לפי דופק ממוצע של כל אימון, כך שהוא מוערך בחסר לאינטרוולים.</div></div>`;
+  $('#train').innerHTML = chart + pol;
+
+  /* tiles: zone2 this week, hard sessions, acute:chronic load */
+  const cw = weeks[weeks.length - 1];
+  const hardSessions = acts.filter(a => a.d >= cw.s && (a.zone === 'hard' || /hiit/.test(a.type))).length;
+  const load = d => (ok(d.mod) ? d.mod : 0) + 2 * (ok(d.vig) ? d.vig : 0);
+  const n = daily.length, acute = daily.slice(-7).reduce((s, d) => s + load(d), 0), chronic = daily.slice(-28).reduce((s, d) => s + load(d), 0) / 4;
+  const acwr = chronic ? acute / chronic : NaN;
+  const acwrSt = !ok(acwr) ? '' : acwr < 0.8 ? ['warn', 'עומס יורד: מתאים לשבוע הקלה, אבל לא לאורך זמן'] : acwr <= 1.3 ? ['good', 'אזור בטוח לבניית כושר'] : acwr <= 1.5 ? ['warn', 'עלייה חדה. כדאי לשים לב להתאוששות'] : ['crit', 'קפיצת עומס: סיכון מוגבר לפציעה'];
+  const tile = (lbl, val, unit, note, pct) => `<div class="card tile"><div class="lbl">${lbl}</div><div class="val">${val}<small> ${unit}</small></div><div class="delta">${note}</div>${pct !== undefined ? `<div class="bar"><i style="width:${clamp(pct, 0, 100)}%"></i></div>` : ''}</div>`;
+  $('#traintiles').innerHTML = [
+    tile('Zone 2 השבוע', Math.round(cw.easy), 'דק\'', 'יעד: 150–180 דק\' (כ-3 שעות)', cw.easy / 180 * 100),
+    tile('אימוני עצימות השבוע', hardSessions, '', 'יעד: 1–2 (אינטרוולים, HIIT)', hardSessions / 1 * 100),
+    tile('יחס עומס חריף:כרוני', ok(acwr) ? acwr.toFixed(2) : '–', '', ok(acwr) ? `<span class="pill ${acwrSt[0]}">${acwrSt[1]}</span><br>7 ימים מול ממוצע 28 ימים. טווח מומלץ 0.8–1.3` : ''),
+  ].join('');
+}
+
+/* generic stacked bar chart */
+function stackedBars({ id, title, sub, rows, keys, unit, goal, goalKey, fmt = Math.round }) {
+  const W = CW(), H = 190, P = { l: 34, r: 8, t: 10, b: 22 };
+  if (!rows.length) return `<div class="card"><div class="chart-head"><b>${title}</b></div><div class="empty">אין נתונים.</div></div>`;
+  const tot = r => keys.reduce((s, k) => s + (ok(r[k.key]) ? r[k.key] : 0), 0);
+  const mx = Math.max(...rows.map(tot), goal ? goal.v : 0) * 1.1 || 1;
+  const bw = (W - P.l - P.r) / rows.length, y = v => P.t + (1 - v / mx) * (H - P.t - P.b);
+  let g = [0, mx / 2, mx].map(t => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${P.l - 6}" y="${y(t) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(t)}</text>`).join('');
+  rows.forEach((r, i) => {
+    let acc = 0; const x = P.l + i * bw + bw * 0.15, w = bw * 0.7;
+    keys.forEach(k => { const v = ok(r[k.key]) ? r[k.key] : 0; if (!v) return; g += `<rect x="${x}" y="${y(acc + v)}" width="${w}" height="${y(acc) - y(acc + v)}" fill="${k.color}"/>`; acc += v; });
+    const every = Math.ceil(rows.length / 8);
+    if (i % every === 0 || i === rows.length - 1) g += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${r.label}</text>`;
+  });
+  if (goal) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(goal.v)}" y2="${y(goal.v)}" stroke="var(--c-${goalKey || 'easy'})" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${W - P.r}" y="${y(goal.v) - 4}" text-anchor="end" font-size="10" fill="var(--ink2)">${goal.label}</text>`;
+  g += rows.map((r, i) => `<rect class="hb" data-i="${i}" x="${P.l + i * bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>`).join('');
+  setTimeout(() => {
+    const box = document.getElementById(id); if (!box) return;
+    const svg = box.querySelector('svg'), tip = box.querySelector('.tip');
+    svg.querySelectorAll('.hb').forEach(el => {
+      el.addEventListener('pointerenter', () => {
+        const r = rows[+el.dataset.i], rc = svg.getBoundingClientRect();
+        tip.innerHTML = `${r.title || r.label}<br>` + keys.filter(k => r[k.key]).map(k => `${k.name}: ${fmt(r[k.key])}`).join('<br>') + (unit ? ` ${unit}` : '');
+        tip.style.display = 'block'; tip.style.left = ((+el.getAttribute('x') + bw / 2) / W * rc.width) + 'px'; tip.style.top = '30px';
+      });
+      el.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+    });
+  }, 0);
+  return `<div class="card"><div class="chart-head"><b>${title}</b><span>${sub || ''}</span></div><div class="chart" id="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${g}</svg><div class="tip"></div></div>
+    <div class="legend">${keys.map(k => `<span><i style="background:${k.color}"></i>${k.name}</span>`).join('')}</div></div>`;
+}
+
+/* ===================== sleep ===================== */
+/* Sleep Regularity Index (Phillips 2017): chance of being in the same state (asleep/awake) 24h apart, scaled to -100…100.
+   Approximated from each night's main sleep window (naps and mid-night wakes are not in the data). */
+function sri(days) {
+  const nights = days.map(d => ok(d.bed) && ok(d.wake) && d.wake > d.bed ? [d.bed - 720, d.wake - 720] : null); // minutes from noon of the previous day
+  let same = 0, tot = 0;
+  for (let i = 1; i < nights.length; i++) {
+    const a = nights[i - 1], b = nights[i];
+    if (!a || !b || (days[i].date - days[i - 1].date) > 864e5 * 1.5) continue;
+    for (let m = 0; m < 1440; m += 5) { const sa = m >= a[0] && m < a[1], sb = m >= b[0] && m < b[1]; same += sa === sb ? 1 : 0; tot++; }
+  }
+  return tot ? { v: 200 * same / tot - 100, pairs: tot / 288 } : null;
+}
+function renderSleep() {
+  const last30 = daily.slice(-30).filter(d => ok(d.deep) || ok(d.rem) || ok(d.light));
+  const rows = last30.map(d => ({ label: fmtD(d.date), title: `${fmtD(d.date)} · ${r1(((d.deep || 0) + (d.rem || 0) + (d.light || 0)) / 60)} שעות`, deep: d.deep / 60, rem: d.rem / 60, light: d.light / 60, awake: d.awake / 60 }));
+  const stageKeys = [
+    { key: 'deep', name: 'עמוקה', color: 'var(--s-deep)' }, { key: 'rem', name: 'REM', color: 'var(--s-rem)' },
+    { key: 'light', name: 'קלה', color: 'var(--s-light)' }, { key: 'awake', name: 'ער', color: 'var(--s-awake)' },
+  ];
+  const chart = stackedBars({ id: 'c_stages', title: 'שלבי שינה', sub: 'שעות בלילה', rows, keys: stageKeys, unit: 'שעות', goal: { v: 7, label: '7 שעות' }, goalKey: 'easy', fmt: v => r1(v) });
+  const s14 = sri(daily.slice(-15)), s60 = sri(daily.slice(-61));
+  const avg = k => mean(daily.slice(-14).map(d => d[k]).filter(ok));
+  const totS = avg('deep') + avg('rem') + avg('light');
+  const deepPct = avg('deep') / totS * 100, remPct = avg('rem') / totS * 100;
+  const wakeSd = sd(daily.slice(-14).map(d => d.wake).filter(ok)), bedSd = sd(daily.slice(-14).map(d => d.bed).filter(ok));
+  const midAvg = mean(daily.slice(-14).filter(d => ok(d.bed) && ok(d.wake)).map(d => (d.bed + d.wake) / 2));
+  const st = v => v >= 80 ? ['good', 'סדיר'] : v >= 70 ? ['warn', 'סדיר חלקית'] : ['crit', 'לא סדיר'];
+  const sriCard = s14 ? `<div class="card"><div class="chart-head"><b>סדירות שינה · SRI</b><span>14 לילות אחרונים</span></div>
+    <div class="big">${Math.round(s14.v)}<small> / 100</small></div>
+    <div><span class="pill ${st(s14.v)[0]}">${st(s14.v)[1]}</span> ${s60 ? `<span class="pill">60 יום: ${Math.round(s60.v)}</span>` : ''}</div>
+    <div class="whatif"><div>שעת הירדמות<b>±${Math.round(bedSd)} דק'</b></div><div>שעת יקיצה<b>±${Math.round(wakeSd)} דק'</b></div><div>אמצע השינה<b>${min2hm(midAvg)}</b></div></div>
+    <div class="whatif"><div>שינה עמוקה<b>${Math.round(deepPct)}%</b>טיפוסי 13–23%</div><div>REM<b>${Math.round(remPct)}%</b>טיפוסי 20–25%</div></div>
+    <div class="expl">${s14.v >= 80 ? 'השעון הביולוגי מקבל אות עקבי.' : 'הדרך הכי מהירה לשפר: לקום באותה שעה כל יום, כולל סופ"ש. שעת הירדמות מתיישרת אחריה.'}</div>
+    <div class="src">ב-UK Biobank (Windred et al., Sleep 2024, כ-60 אלף נבדקים) סדירות השינה ניבאה תמותה טוב יותר ממשך השינה. החישוב כאן מקורב לפי חלון השינה הראשי.</div></div>`
+    : `<div class="card"><div class="empty">אין מספיק לילות רצופים לחישוב סדירות.</div></div>`;
+  $('#sleep').innerHTML = chart + sriCard;
+}
+
+/* ===================== nutrition ===================== */
+/* meal time in minutes from that day's midnight; only 00:00–03:59 counts as the night after (same axis as bedtime) */
+const mealMin = s => { const m = String(s || '').match(/(\d{1,2}):(\d{2})/); if (!m) return NaN; const v = +m[1] * 60 + +m[2]; return v < 4 * 60 ? v + 24 * 60 : v; };
+const nightAfter = d => daily.find(x => Math.round((x.date - d) / 864e5) === 1) || null; // the daily row whose sleep started that evening
+function mealDays() { // per-day totals from the meals tab
+  const by = {};
+  (D.meals || []).forEach(m => {
+    const d = parseD(m.date); if (!d) return;
+    const k = d.toDateString(), o = by[k] = by[k] || { date: d, protein: 0, fiber: 0, kcal: 0, upfKcal: 0, plants: new Set(), last: NaN, n: 0, fish: 0, alc: 0 };
+    const kc = num(m.kcal) || 0;
+    o.protein += num(m.protein_g) || 0; o.fiber += num(m.fiber_g) || 0; o.kcal += kc; o.upfKcal += kc * (num(m.upf_pct) || 0) / 100; o.n++;
+    o.fish += num(m.omega3_fish) || 0; o.alc += num(m.alcohol_drinks) || 0;
+    String(m.plants || '').split(',').map(s => s.trim()).filter(Boolean).forEach(p => o.plants.add(p));
+    const t = mealMin(m.time);
+    if (ok(t) && (!ok(o.last) || t > o.last)) o.last = t;
+  });
+  return by;
+}
+function renderFood() {
+  const by = mealDays(), days = Object.values(by).sort((a, b) => a.date - b.date);
+  if (!days.length) {
+    $('#food').innerHTML = `<div class="card" style="grid-column:1/-1"><div class="empty">עוד אין ארוחות. בלשונית "🍽 תזונה" באפליקציה כותבים מה אכלת או מצלמים את הצלחת, וה-AI מעריך חלבון, סיבים וצמחים.</div></div>`;
+    return;
+  }
+  const weights = (D.body || []).map(b => num(b.weight_kg)).filter(ok), w = weights.length ? weights[weights.length - 1] : NaN;
+  const pT = ok(w) ? Math.round(w * 1.6) : 120;
+  const end = daily.length ? daily[daily.length - 1].date : days[days.length - 1].date;
+  const rows = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(end); d.setDate(d.getDate() - i); const o = by[d.toDateString()]; rows.push({ label: fmtD(d), title: fmtD(d), protein: o ? o.protein : 0, fiber: o ? o.fiber : 0 }); }
+  const pChart = stackedBars({ id: 'c_protein', title: 'חלבון ביום', sub: `ג' · יעד ${pT} (1.6 ג' לק"ג)`, rows, keys: [{ key: 'protein', name: 'חלבון', color: 'var(--c-easy)' }], unit: 'ג\'', goal: { v: pT, label: `יעד ${pT}` }, goalKey: 'str' });
+  const fChart = stackedBars({ id: 'c_fiber', title: 'סיבים ביום', sub: 'ג\' · יעד 30', rows, keys: [{ key: 'fiber', name: 'סיבים', color: 'var(--good)' }], unit: 'ג\'', goal: { v: 30, label: 'יעד 30' }, goalKey: 'str' });
+
+  const ws = weekStart(end), wk = days.filter(d => d.date >= ws);
+  const plants = new Set(); wk.forEach(d => d.plants.forEach(p => plants.add(p)));
+  const logged = days.slice(-14), avg = k => mean(logged.map(d => d[k]));
+  const upf = logged.reduce((s, d) => s + d.upfKcal, 0) / (logged.reduce((s, d) => s + d.kcal, 0) || 1) * 100;
+  const gaps = logged.map(d => { const night = nightAfter(d.date); return night && ok(night.bed) && ok(d.last) ? (night.bed - d.last) / 60 : NaN; }).filter(ok);
+  const fish = wk.reduce((s, d) => s + d.fish, 0);
+  const summary = `<div class="card"><div class="chart-head"><b>השבוע</b><span>מיום ראשון · ${wk.length} ימים עם רישום</span></div>
+    <div class="kicker">צמחים שונים</div><div class="big">${plants.size}<small> / 30</small></div>
+    <div class="bar" style="height:8px"><i style="width:${clamp(plants.size / 30 * 100, 0, 100)}%;background:var(--good)"></i></div>
+    <div class="chips" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${[...plants].map(p => `<span class="pill">${p}</span>`).join('')}</div>
+    <div class="whatif">
+      <div>חלבון ממוצע<b>${Math.round(avg('protein'))} ג'</b>${ok(w) ? `${r1(avg('protein') / w)} ג'/ק"ג` : ''}</div>
+      <div>סיבים ממוצע<b>${Math.round(avg('fiber'))} ג'</b>יעד 30</div>
+      <div>אולטרה-מעובד<b>${Math.round(upf)}%</b>מהקלוריות</div>
+    </div>
+    <div class="whatif">
+      <div>ארוחה אחרונה → שינה<b>${gaps.length ? r1(mean(gaps)) + ' שעות' : '–'}</b>יעד 3+</div>
+      <div>דג שומני השבוע<b>${fish}</b>יעד 2</div>
+    </div>
+    <div class="src">30 צמחים בשבוע: American Gut Project (McDonald et al., mSystems 2018). חלבון 1.6 ג'/ק"ג: מטא-אנליזה של Morton et al. (BJSM 2018) על שימור מסת שריר. אולטרה-מעובד לפי NOVA.</div></div>`;
+  $('#food').innerHTML = pChart + fChart + summary;
+}
+
+/* ===================== n-of-1: what moves your numbers ===================== */
+function compare(pairs) { // pairs: [{g: true|false, v: number}]
+  const a = pairs.filter(p => p.g && ok(p.v)).map(p => p.v), b = pairs.filter(p => !p.g && ok(p.v)).map(p => p.v);
+  if (a.length < 4 || b.length < 4) return { enough: false, na: a.length, nb: b.length };
+  const ma = mean(a), mb = mean(b), sp = Math.sqrt(((a.length - 1) * sd(a) ** 2 + (b.length - 1) * sd(b) ** 2) / (a.length + b.length - 2));
+  return { enough: true, ma, mb, na: a.length, nb: b.length, d: sp ? (ma - mb) / sp : 0 };
+}
+function insight({ q, labA, labB, outcomes, need }) {
+  const strength = d => { const x = Math.abs(d); return x >= 0.8 ? ['good', 'קשר חזק'] : x >= 0.5 ? ['good', 'קשר בינוני'] : x >= 0.2 ? ['warn', 'קשר חלש'] : ['', 'אין הבדל ברור']; };
+  let body = '', best = 0;
+  outcomes.forEach(o => {
+    const c = o.res;
+    if (!c.enough) { body += `<div class="cmp"><span>${o.name}</span><span class="sub">צריך עוד נתונים (${c.na}/${c.nb} מתוך 4/4)</span><b></b></div>`; return; }
+    best = Math.max(best, Math.abs(c.d));
+    const hi = Math.max(c.ma, c.mb) || 1, w = v => clamp(v / hi * 100, 2, 100); // zero-based, so small gaps look small
+    const good = o.higherBetter ? c.ma > c.mb : c.ma < c.mb, diff = c.ma - c.mb;
+    const pct = c.mb ? Math.abs(diff / c.mb * 100) : 0;
+    const col = Math.abs(c.d) < 0.2 ? 'var(--muted)' : good ? 'var(--good)' : 'var(--c-hard)';
+    body += `<div class="cmp"><span>${o.name} · ${labA} <span class="sub">(${c.na})</span></span><div class="tr"><i style="width:${w(c.ma)}%;background:${col}"></i></div><b>${o.f(c.ma)} <span class="sub" style="font-weight:500">${Math.abs(c.d) < 0.2 ? '≈' : signed(diff) + (pct >= 1 ? ` · ${Math.round(pct)}%` : '')}</span></b>
+      <span class="sub">${labB} (${c.nb})</span><div class="tr"><i style="width:${w(c.mb)}%;background:var(--muted)"></i></div><b class="sub">${o.f(c.mb)}</b></div>`;
+  });
+  const sres = outcomes.map(o => o.res).filter(r => r.enough);
+  const top = sres.length ? strength(Math.max(...sres.map(r => Math.abs(r.d)))) : ['', need || 'מצטבר'];
+  return `<div class="card ins"><div class="q">${q}</div>${body}<div style="grid-column:1/-1"><span class="pill ${top[0]}">${top[1]}</span></div></div>`;
+}
+function renderWhy() {
+  const byDate = {}; daily.forEach((d, i) => byDate[d.date.toDateString()] = i);
+  const next = d => { const t = new Date(d.date); t.setDate(t.getDate() + 1); const i = byDate[t.toDateString()]; return i === undefined ? null : daily[i]; };
+  const win = daily.slice(-90);
+  const f0 = v => String(Math.round(v)), f1 = v => String(r1(v));
+  const cards = [];
+
+  // 1. bedtime before midnight vs after -> same night's sleep score / HRV
+  cards.push(insight({ q: 'הירדמות לפני חצות לעומת אחרי', labA: 'לפני', labB: 'אחרי', outcomes: [
+    { name: 'ציון שינה', higherBetter: true, f: f0, res: compare(win.map(d => ({ g: d.bed < 24 * 60, v: ok(d.bed) ? d.sleepScore : NaN }))) },
+    { name: 'HRV', higherBetter: true, f: f0, res: compare(win.map(d => ({ g: d.bed < 24 * 60, v: ok(d.bed) ? d.hrv : NaN }))) },
+  ] }));
+  // 2. hard day (>=20 vigorous min) -> next night's HRV and resting HR
+  cards.push(insight({ q: 'יום אימון עצים (20+ דק\' עצימות גבוהה) → הלילה שאחריו', labA: 'עצים', labB: 'רגיל', outcomes: [
+    { name: 'HRV', higherBetter: true, f: f0, res: compare(win.map(d => { const n = next(d); return { g: d.vig >= 20, v: n ? n.hrv : NaN }; })) },
+    { name: 'דופק מנוחה', higherBetter: false, f: f0, res: compare(win.map(d => { const n = next(d); return { g: d.vig >= 20, v: n ? n.rhr : NaN }; })) },
+  ] }));
+  // 3. active day (>= 8000 steps) -> next night's sleep
+  cards.push(insight({ q: 'יום פעיל (8,000+ צעדים) → השינה שאחריו', labA: 'פעיל', labB: 'פחות', outcomes: [
+    { name: 'ציון שינה', higherBetter: true, f: f0, res: compare(win.map(d => { const n = next(d); return { g: d.steps >= 8000, v: n ? n.sleepScore : NaN }; })) },
+    { name: 'שינה עמוקה', higherBetter: true, f: v => f0(v) + ' דק\'', res: compare(win.map(d => { const n = next(d); return { g: d.steps >= 8000, v: n ? n.deep : NaN }; })) },
+  ] }));
+  // 4. check-in habits -> next night. Uses the check-in tab; shows progress until there are enough days.
+  const ck = (D.checkin || []).map(r => ({ d: parseD(r.date), alc: num(r.alcohol_drinks), caf: mealMin(r.last_caffeine_time), meal: mealMin(r.last_meal_time) })).filter(r => r.d);
+  const ckNight = c => { const i = byDate[new Date(c.d.getFullYear(), c.d.getMonth(), c.d.getDate() + 1).toDateString()]; return i === undefined ? null : daily[i]; };
+  cards.push(insight({ q: 'הרגלים מהצ\'ק-אין → השינה וה-HRV באותו לילה', labA: 'כן', labB: 'לא', need: `${ck.length} צ'ק-אינים עד עכשיו. צריך לפחות 4 ימים בכל קבוצה`, outcomes: [
+    { name: 'אלכוהול → HRV', higherBetter: true, f: f0, res: compare(ck.filter(c => ok(c.alc)).map(c => { const n = ckNight(c); return { g: c.alc > 0, v: n ? n.hrv : NaN }; })) },
+    { name: 'קפאין אחרי 14:00 → שינה', higherBetter: true, f: f0, res: compare(ck.filter(c => ok(c.caf)).map(c => { const n = ckNight(c); return { g: c.caf > 14 * 60, v: n ? n.sleepScore : NaN }; })) },
+    { name: 'ארוחה אחרי 21:00 → דופק', higherBetter: false, f: f0, res: compare(ck.filter(c => ok(c.meal)).map(c => { const n = ckNight(c); return { g: c.meal > 21 * 60, v: n ? n.rhr : NaN }; })) },
+  ] }));
+  // 5. meals tab: last meal less than 3h before sleep -> that night's HRV / resting HR / deep sleep
+  const md = Object.values(mealDays()).filter(d => ok(d.last)).map(d => { const n = nightAfter(d.date); return n && ok(n.bed) ? { late: (n.bed - d.last) < 180, n } : null; }).filter(Boolean);
+  cards.push(insight({ q: 'ארוחה אחרונה פחות מ-3 שעות לפני השינה', labA: 'מאוחר', labB: 'מוקדם', need: `${md.length} ימים עם רישום ארוחות. צריך לפחות 4 ימים בכל קבוצה`, outcomes: [
+    { name: 'HRV', higherBetter: true, f: f0, res: compare(md.map(x => ({ g: x.late, v: x.n.hrv }))) },
+    { name: 'דופק מנוחה', higherBetter: false, f: f0, res: compare(md.map(x => ({ g: x.late, v: x.n.rhr }))) },
+    { name: 'שינה עמוקה', higherBetter: true, f: v => f0(v) + ' דק\'', res: compare(md.map(x => ({ g: x.late, v: x.n.deep }))) },
+  ] }));
+  $('#why').innerHTML = cards.join('') + `<div class="note" style="grid-column:1/-1;margin-top:0">פס ירוק: הקבוצה הראשונה טובה יותר. פס כתום: טובה פחות. בסוגריים: מספר הימים בכל קבוצה. זה מתאם בין ימים, לא הוכחה סיבתית, אבל זה בדיוק מה שאפשר לבדוק על עצמך ולשנות.</div>`;
+}
+
+/* sticky nav: highlight the section in view */
+function wireNav() {
+  const links = $$('#nav a'), secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const on = () => { let cur = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 120) cur = i; }); links.forEach((a, i) => a.classList.toggle('on', i === cur)); };
+  window.addEventListener('scroll', on, { passive: true }); on();
+}
+
+</script>
+
+<script>
+/* ===================== Home ===================== */
+const pct = (v, g) => clamp(ok(v) && g ? v / g * 100 : 0, 0, 100);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const todayStr = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const nowTime = () => new Date().toTimeString().slice(0, 5);
+let APP_URL = '';
+
+function renderHome(data) {
+  prepare(data);
+  APP_URL = data.appUrl || '';
+  $('#loading').style.display = 'none'; $('#app').style.display = '';
+  const h = new Date().getHours();
+  $('#hello').textContent = h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
+  $('#date').textContent = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#sync').textContent = data.generated ? 'עודכן ' + data.generated.slice(11) : '';
+  [homeHero, homeVitals, homeFood, homeWeek, homeLong, homeInsight].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+}
+
+/* ring helper: animates from empty to value */
+function arc(r, w, frac, color, cls = 'arc') {
+  const C = 2 * Math.PI * r;
+  return `<circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--grid)" stroke-width="${w}"/>
+    <circle class="${cls}" cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C * (1 - clamp(frac, 0, 1))}"/>`;
+}
+const animate = el => requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll('[data-off]').forEach(c => c.setAttribute('stroke-dashoffset', c.dataset.off))));
+
+function homeHero() {
+  if (!daily.length) { $('#hero').innerHTML = '<div class="act">עוד אין נתונים מגרמין.</div>'; return; }
+  const R = readiness(), el = $('#hero');
+  el.style.setProperty('--st', `var(--${R.st})`);
+  el.innerHTML = `<div class="ring" role="img" aria-label="מוכנות ${R.score} מתוך 100"><svg viewBox="0 0 100 100">${arc(42, 9, R.score / 100, 'var(--st)')}</svg>
+      <div class="c"><b class="num">${R.score}</b><small>READINESS</small></div></div>
+    <div><div class="state"><i></i>${R.label}</div><div class="act">${R.action.replace('פעולה להיום: ', '')}</div></div>`;
+  animate(el);
+}
+
+function homeVitals() {
+  const tile = (lbl, key, unit, higherGood, fmt = v => Math.round(v)) => {
+    const row = lastWith(key); if (!row) return '';
+    const w = windows(key), d = row[key] - w.bm;
+    const flat = !ok(w.bsd) || Math.abs(d) < w.bsd * 0.3;
+    const cls = flat ? 'flat' : (d > 0) === higherGood ? 'up' : 'down';
+    const arrow = flat ? '●' : d > 0 ? '▲' : '▼';
+    const dTxt = flat ? 'כרגיל' : `${key === 'bed' ? Math.round(Math.abs(d)) + ' דק\' ' + (d > 0 ? 'מאוחר' : 'מוקדם') : (d > 0 ? '+' : '−') + fmt(Math.abs(d))} מהרגיל`;
+    return `<div class="vit"><div class="lbl">${lbl}</div><div class="v num">${fmt(row[key])}<small> ${unit}</small></div>
+      <div class="d ${cls}">${arrow} ${dTxt}</div>${spark(daily.slice(-14).map(x => x[key]))}</div>`;
+  };
+  $('#vitals').innerHTML = [
+    tile('HRV', 'hrv', 'ms', true),
+    tile('דופק מנוחה', 'rhr', 'bpm', false),
+    tile('שינה', 'sleepH', 'שעות', true, v => r1(v)),
+    tile('הירדמות', 'bed', '', false, min2hm),
+  ].join('');
+}
+
+function homeFood() {
+  const by = mealDays(), t = new Date(); t.setHours(0, 0, 0, 0);
+  const today = by[t.toDateString()] || { protein: 0, fiber: 0, kcal: 0, plants: new Set(), n: 0 };
+  const ws = weekStart(t), plants = new Set();
+  Object.values(by).filter(d => d.date >= ws).forEach(d => d.plants.forEach(p => plants.add(p)));
+  const weights = (D.body || []).map(b => num(b.weight_kg)).filter(ok), w = weights.length ? weights[weights.length - 1] : NaN;
+  const pT = ok(w) ? Math.round(w * 1.6) : 120;
+  const meals = (D.meals || []).filter(m => { const d = parseD(m.date); return d && d.getTime() === t.getTime(); }).sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  const el = $('#food');
+  el.innerHTML = `<div class="h"><b>תזונה היום</b><span>${Math.round(today.kcal)} קק"ל · ${today.n} ארוחות</span></div>
+    <div class="nut">
+      <div class="rings" role="img" aria-label="חלבון ${Math.round(today.protein)} מתוך ${pT}, סיבים ${Math.round(today.fiber)} מתוך 30, צמחים השבוע ${plants.size} מתוך 30">
+        <svg viewBox="0 0 100 100">${arc(44, 9, today.protein / pT, 'var(--protein)')}${arc(33, 9, today.fiber / 30, 'var(--fiber)')}${arc(22, 9, plants.size / 30, 'var(--plants)')}</svg></div>
+      <div class="leg">
+        <div><i style="background:var(--protein)"></i>חלבון<b class="num">${Math.round(today.protein)}<span>/${pT} ג'</span></b></div>
+        <div><i style="background:var(--fiber)"></i>סיבים<b class="num">${Math.round(today.fiber)}<span>/30 ג'</span></b></div>
+        <div><i style="background:var(--plants)"></i>צמחים השבוע<b class="num">${plants.size}<span>/30</span></b></div>
+      </div>
+    </div>
+    ${meals.length ? `<div class="meals">${meals.map(m => `<div class="meal"><div>${esc(m.summary || m.description)}</div><span class="num">${esc(m.time)} · ${Math.round(num(m.protein_g) || 0)}ג'</span></div>`).join('')}</div>` : ''}
+    <button class="addbtn" type="button" onclick="openSheet()">+ הוספת ארוחה</button>`;
+  animate(el);
+}
+
+function weekNumbers() {
+  const hm = hrMax(), end = daily.length ? daily[daily.length - 1].date : new Date(), ws = weekStart(end);
+  const acts = dedupeActivities((D.activities || []).map(a => ({ ...a, d: parseD(a.date), min: num(a.duration_min) })).filter(a => a.d && ok(a.min) && a.d >= ws));
+  acts.forEach(a => a.zone = classify(a, hm));
+  const z2 = acts.filter(a => a.zone === 'easy').reduce((s, a) => s + a.min, 0);
+  const strength = acts.filter(a => /strength/.test(a.type)).length;
+  const hard = acts.filter(a => a.zone === 'hard').length;
+  const load = d => (ok(d.mod) ? d.mod : 0) + 2 * (ok(d.vig) ? d.vig : 0);
+  const acute = daily.slice(-7).reduce((s, d) => s + load(d), 0), chronic = daily.slice(-28).reduce((s, d) => s + load(d), 0) / 4;
+  return { z2, strength, hard, acwr: chronic ? acute / chronic : NaN, sri: sri(daily.slice(-15)), steps: mean(daily.slice(-7).map(d => d.steps).filter(ok)) };
+}
+function homeWeek() {
+  const W = weekNumbers();
+  const p = (lbl, val, goal, note, color) => `<div class="prog"><div class="t"><div>${lbl}</div><span class="num">${val}${note ? ' · ' + note : ''}</span></div><div class="track"><i style="width:0;background:${color || 'var(--accent)'}" data-w="${pct(parseFloat(val), goal)}"></i></div></div>`;
+  const el = $('#week');
+  el.innerHTML = `<div class="h"><b>השבוע</b><span>מיום ראשון</span></div>
+    ${p('Zone 2', Math.round(W.z2) + ' דק\'', 180, 'יעד 150–180', 'var(--c-easy)')}
+    ${p('אימוני כוח', W.strength + '', 2, 'יעד 2', 'var(--c-str)')}
+    ${p('אינטרוולים / עצים', W.hard + '', 1, 'יעד 1–2', 'var(--c-hard)')}
+    ${W.sri ? p('סדירות שינה (SRI)', Math.round(W.sri.v) + '', 100, '80+ = סדיר', 'var(--plants)') : ''}
+    ${ok(W.steps) ? p('צעדים (ממוצע 7 ימים)', Math.round(W.steps).toLocaleString('he-IL'), 8000, 'יעד 8,000', 'var(--fiber)') : ''}`;
+  // parseFloat of "6,286" is 6 -> use the raw mean for the steps bar
+  const bars = el.querySelectorAll('.track i');
+  if (ok(W.steps)) bars[bars.length - 1].dataset.w = pct(W.steps, 8000);
+  requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(b => b.style.width = b.dataset.w + '%')));
+}
+
+function homeLong() {
+  const { age, sex } = PROFILE;
+  const bm = (D.benchmarks || []).map(r => ({ d: parseD(r.date), v: num(r.vo2max) || num(r.vo2max_cycling) })).filter(r => r.d && ok(r.v)).sort((a, b) => a.d - b.d);
+  const vo2 = bm.length ? bm[bm.length - 1].v : NaN;
+  let vo2s = '';
+  if (ok(vo2) && sex) vo2s = ok(age) ? `אחוזון ${vo2Percentile(vo2, age, sex).txt}` : `גיל VO2: ${vo2Age(vo2, sex).txt}`;
+  const fa = lastWith('fitAge');
+  const x = {}, missing = [];
+  PHENO_INPUTS.forEach(([k, name, re]) => { const r = latestLab(re); if (r) x[k] = r.v; else missing.push(name); });
+  let pv = '–', ps = '';
+  if (!missing.length && ok(age)) { const pa = phenoAge(x, age); pv = r1(pa); ps = yearsTxt(pa - age); }
+  else ps = missing.length ? `חסר ${missing.join(', ')}` : 'חסרה שנת לידה';
+  $('#long').innerHTML = `<div class="h"><b>אריכות ימים</b><span>מדדים ארוכי טווח</span></div>
+    <div class="g3">
+      <div class="st"><div class="lbl">VO2max</div><div class="v num">${ok(vo2) ? vo2 : '–'}</div><div class="s">${vo2s}</div></div>
+      <div class="st"><div class="lbl">גיל כושר</div><div class="v num">${fa ? r1(fa.fitAge) : '–'}</div><div class="s">Garmin${ok(age) && fa ? '<br>' + yearsTxt(fa.fitAge - age) : ''}</div></div>
+      <div class="st"><div class="lbl">PhenoAge</div><div class="v num">${pv}</div><div class="s">${ps}</div></div>
+    </div>`;
+}
+
+/* one strongest personal finding + up to two nudges */
+function homeInsight() {
+  const idx = {}; daily.forEach((d, i) => idx[d.date.toDateString()] = i);
+  const next = d => { const t = new Date(d); t.setDate(t.getDate() + 1); const i = idx[t.toDateString()]; return i === undefined ? null : daily[i]; };
+  const win = daily.slice(-90), found = [];
+  const add = (res, txt) => { if (res.enough && Math.abs(res.d) >= 0.3) found.push({ d: Math.abs(res.d), txt: txt(res), n: res.na + res.nb }); };
+  add(compare(win.map(d => ({ g: d.bed < 24 * 60, v: ok(d.bed) ? d.hrv : NaN }))),
+    c => `בלילות שנרדמת לפני חצות, ה-HRV שלך ${c.ma > c.mb ? 'גבוה' : 'נמוך'} ב-<b>${Math.round(Math.abs(c.ma - c.mb))} ms</b> בממוצע.`);
+  add(compare(win.map(d => ({ g: d.bed < 24 * 60, v: ok(d.bed) ? d.sleepScore : NaN }))),
+    c => `כשאתה נרדם לפני חצות, ציון השינה ${c.ma > c.mb ? 'גבוה' : 'נמוך'} ב-<b>${Math.round(Math.abs(c.ma - c.mb))} נקודות</b>.`);
+  add(compare(win.map(d => { const n = next(d); return { g: d.vig >= 20, v: n ? n.hrv : NaN }; })),
+    c => `אחרי יום אימון עצים, ה-HRV בלילה ${c.ma > c.mb ? 'גבוה' : 'נמוך'} ב-<b>${Math.round(Math.abs(c.ma - c.mb))} ms</b>.`);
+  const md = Object.values(mealDays()).filter(d => ok(d.last)).map(d => { const n = nightAfter(d.date); return n && ok(n.bed) ? { g: n.bed - d.last < 180, v: n.hrv } : null; }).filter(Boolean);
+  add(compare(md), c => `כשהארוחה האחרונה פחות מ-3 שעות לפני השינה, ה-HRV ${c.ma > c.mb ? 'גבוה' : 'נמוך'} ב-<b>${Math.round(Math.abs(c.ma - c.mb))} ms</b>.`);
+  found.sort((a, b) => b.d - a.d);
+
+  const nudges = [];
+  const R = readiness(), W = weekNumbers();
+  if (R.lateBed) nudges.push(['🌙', `השבוע אתה נרדם בממוצע ב-${min2hm(R.lateBed.avg)}, ${Math.round(R.lateBed.by)} דק' אחרי הרגיל שלך.`]);
+  if (W.acwr > 1.3) nudges.push(['⚠️', `העומס השבוע גבוה פי ${W.acwr.toFixed(1)} מהממוצע החודשי. כדאי לשלב יום קל.`]);
+  if (!latestLab(/crp/i)) nudges.push(['🩸', 'בבדיקת הדם הבאה: hs-CRP ו-ApoB (חשוב במיוחד כש-Lp(a) גבוה).']);
+  if (!(D.meals || []).length) nudges.push(['🍽', 'רשום ארוחה ראשונה בכפתור +. אחרי שבוע יופיעו כאן תובנות על תזונה ושינה.']);
+  if (!found.length && !nudges.length) return;
+  const el = $('#insight'); el.style.display = '';
+  el.classList.toggle('ins', !!found.length);
+  el.innerHTML = `<div class="h"><b>✦ תובנה</b><span>מהנתונים שלך</span></div>
+    ${found.length ? `<div class="q">${found[0].txt}</div><div class="n">${found[0].n} ימים · מתאם, לא הוכחה סיבתית</div>` : ''}
+    ${nudges.slice(0, 2).map(([i, t]) => `<div class="nudge"><span>${i}</span><div>${t}</div></div>`).join('')}`;
+}
+
+/* ===================== navigation ===================== */
+const go = page => { if (window.PWA_ROUTES) location.href = PWA_ROUTES[page || 'home']; else if (APP_URL) window.top.location.href = APP_URL + (page ? '?page=' + page : ''); };
+$('#nHome').onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('#nLog').onclick = e => { e.preventDefault(); go('log'); };
+$('#nDash').onclick = e => { e.preventDefault(); go('dashboard'); };
+$('#nSheet').onclick = e => { e.preventDefault(); window.open('https://docs.google.com/spreadsheets/d/1icFRKbhSaUkhx8pvlPBh1iIjIYECvI4-HdqMd_VBYqU/edit', '_blank'); };
+$('#nAdd').onclick = () => openSheet();
+
+/* ===================== meal sheet ===================== */
+const MEAL_HE = { breakfast: 'בוקר', lunch: 'צהריים', dinner: 'ערב', snack: 'נשנוש', drink: 'משקה' };
+let fImg = null, fEst = null;
+function say(t, err) { const m = $('#fMsg'); m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); }
+function openSheet() {
+  $('#fDate').value = todayStr(); $('#fTime').value = nowTime();
+  $('#sForm').style.display = ''; $('#sRes').style.display = 'none'; say('');
+  $('#scrim').classList.add('on'); $('#sheet').classList.add('on');
+  setTimeout(() => $('#fText').focus(), 300);
+}
+function closeSheet() { $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); }
+$('#scrim').onclick = closeSheet;
+
+function loadPhoto(file) {
+  if (!file) return;
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const s = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/jpeg', 0.82);
+    fImg = dataUrl.split(',')[1]; $('#fImg').src = dataUrl; $('#fPrev').style.display = 'block';
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+}
+$('#fCam').onchange = e => loadPhoto(e.target.files[0]);
+$('#fGal').onchange = e => loadPhoto(e.target.files[0]);
+$('#fRm').onclick = () => { fImg = null; $('#fPrev').style.display = 'none'; $('#fCam').value = ''; $('#fGal').value = ''; };
+
+/* voice dictation (Hebrew) where the browser allows it; the phone keyboard's mic works everywhere */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  const mic = $('#fMic'); mic.style.display = '';
+  let rec = null;
+  mic.onclick = () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'he-IL'; rec.interimResults = false; rec.continuous = false;
+    const base = $('#fText').value;
+    rec.onresult = e => { const t = [...e.results].map(r => r[0].transcript).join(' '); $('#fText').value = (base ? base + ', ' : '') + t; };
+    rec.onerror = e => say(e.error === 'not-allowed' ? 'אין גישה למיקרופון כאן. אפשר להשתמש במיקרופון של המקלדת.' : 'ההכתבה נכשלה', true);
+    rec.onend = () => { rec = null; mic.classList.remove('rec'); mic.textContent = '🎤 הכתבה'; };
+    mic.classList.add('rec'); mic.textContent = '● מקליט…';
+    try { rec.start(); } catch (e) { rec = null; }
+  };
+}
+
+$('#fGo').onclick = function () {
+  const text = $('#fText').value.trim();
+  if (!text && !fImg) { say('כתוב מה אכלת או צרף תמונה', true); return; }
+  const btn = this; btn.disabled = true; say('מנתח…');
+  google.script.run
+    .withSuccessHandler(est => { btn.disabled = false; say(''); fEst = est; showEstimate(); })
+    .withFailureHandler(e => { btn.disabled = false; say('שגיאה: ' + e.message, true); })
+    .analyzeMeal({ text, image: fImg, mediaType: 'image/jpeg', time: $('#fTime').value });
+};
+
+function showEstimate() {
+  const e = fEst, t = e.totals, box = $('#sRes');
+  if (!e.items.length) { box.innerHTML = `<h2>לא זוהה אוכל</h2><div class="note">${esc(e.notes_he)}</div><button class="primary" type="button" onclick="backToForm()">חזרה</button>`; box.style.display = ''; $('#sForm').style.display = 'none'; return; }
+  const f = (k, l) => `<div>${l}<input type="number" inputmode="decimal" data-t="${k}" value="${Math.round(t[k])}"></div>`;
+  box.innerHTML = `<h2>${esc(e.summary_he)}</h2>
+    <div class="types" id="fType">${Object.entries(MEAL_HE).map(([k, v]) => `<button type="button" data-v="${k}" class="${k === e.meal_type ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <div class="tot">${f('protein_g', 'חלבון')}${f('fiber_g', 'סיבים')}${f('kcal', 'קק"ל')}<div>צמחים<b>${e.plants.length}</b></div></div>
+    <div class="items">${e.items.map(it => `<div><div>${esc(it.name_he)}${it.ultra_processed ? '<span class="tag">מעובד</span>' : ''}<br><span>${esc(it.amount_he)}</span></div><span class="num">${Math.round(it.protein_g)}ג' · ${Math.round(it.kcal)}</span></div>`).join('')}</div>
+    ${e.plants.length ? `<div class="chips">${e.plants.map(p => `<span>🌱 ${esc(p)}</span>`).join('')}</div>` : ''}
+    ${e.omega3_fish ? '<div class="chips"><span>🐟 אומגה 3</span></div>' : ''}
+    ${e.notes_he ? `<div class="note">💡 ${esc(e.notes_he)}</div>` : ''}
+    <div class="note">ביטחון ${{ high: 'גבוה', medium: 'בינוני', low: 'נמוך' }[e.confidence] || ''} · אפשר לתקן מספרים לפני שמירה</div>
+    <button class="primary" type="button" id="fSave">שמירה</button>
+    <button type="button" onclick="backToForm()" style="width:100%;margin-top:8px;padding:10px;background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer">← לתקן את התיאור</button>`;
+  $$('#fType button').forEach(b => b.onclick = () => $$('#fType button').forEach(x => x.classList.toggle('on', x === b)));
+  $('#fSave').onclick = saveFood;
+  $('#sForm').style.display = 'none'; box.style.display = '';
+}
+function backToForm() { $('#sRes').style.display = 'none'; $('#sForm').style.display = ''; }
+
+function saveFood() {
+  const o = { ...fEst, totals: { ...fEst.totals } };
+  $$('#sRes [data-t]').forEach(el => { const v = parseFloat(el.value); if (ok(v)) o.totals[el.dataset.t] = v; });
+  const tb = $('#fType button.on'); if (tb) o.meal_type = tb.dataset.v;
+  o.date = $('#fDate').value; o.time = $('#fTime').value; o.description = $('#fText').value.trim();
+  o.source = fImg ? (o.description ? 'photo+text' : 'photo') : 'text';
+  const btn = $('#fSave'); btn.disabled = true; btn.textContent = 'שומר…';
+  google.script.run
+    .withSuccessHandler(() => {
+      closeSheet(); $('#fText').value = ''; $('#fRm').onclick(); fEst = null;
+      google.script.run.withSuccessHandler(renderHome).getDashboardData();
+    })
+    .withFailureHandler(e => { btn.disabled = false; btn.textContent = 'שמירה'; say('שגיאה: ' + e.message, true); })
+    .saveMeal(o);
+}
+
+/* ===================== start ===================== */
+if (typeof google !== 'undefined' && google.script && google.script.run) {
+  google.script.run.withSuccessHandler(renderHome).withFailureHandler(e => { $('#loading').textContent = 'שגיאה בטעינה: ' + e.message; }).getDashboardData();
+} else if (window.__DATA__) {
+  renderHome(window.__DATA__);
+}
+</script>
+</body>
+</html>

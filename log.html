@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<title>Longevity · רישום</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Longevity">
+
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --bg:#f6f7f4; --card:#fff; --ink:#1d2a22; --muted:#6b776f; --accent:#2f7d4f; --accent-soft:#e3f1e8; --line:#dde3de; --warn:#b4532a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121714; --card:#1b221e; --ink:#e7ede9; --muted:#9aa79f; --accent:#5cc287; --accent-soft:#1f3328; --line:#2c3630; --warn:#e58a5f; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; font-size:16px; }
+  header { padding:16px 16px 0; }
+  h1 { font-size:20px; margin:0 0 12px; }
+  nav { display:flex; gap:6px; overflow-x:auto; padding:0 16px 12px; border-bottom:1px solid var(--line); }
+  nav button { flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:8px 12px; border-radius:999px; font-size:14px; cursor:pointer; }
+  nav button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  main { padding:16px; max-width:560px; margin:0 auto; }
+  section { display:none; } section.on { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .card h2 { font-size:15px; margin:0 0 10px; color:var(--accent); }
+  label { display:block; font-size:14px; margin:10px 0 4px; }
+  .hint { font-size:12px; color:var(--muted); margin-top:2px; }
+  input, textarea { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font-size:16px; }
+  textarea { min-height:60px; }
+  .row { display:flex; gap:10px; } .row > div { flex:1; }
+  .scale { display:flex; gap:6px; } .scale button { flex:1; padding:10px 0; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:8px; font-size:16px; cursor:pointer; }
+  .scale button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .primary { width:100%; padding:14px; background:var(--accent); color:#fff; border:0; border-radius:10px; font-size:17px; cursor:pointer; margin-top:6px; }
+  .primary:disabled { opacity:.5; }
+  .msg { text-align:center; margin:10px 0; font-size:14px; min-height:20px; }
+  .msg.err { color:var(--warn); }
+  #stage { height:220px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; text-align:center; user-select:none; cursor:pointer; background:var(--accent-soft); padding:10px; }
+  #stage.go { background:var(--accent); color:#fff; }
+  #stage.big { font-size:64px; font-weight:700; letter-spacing:4px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td,th { border-bottom:1px solid var(--line); padding:6px 4px; text-align:center; }
+  .photo-btn { display:block; text-align:center; padding:12px; border:1px dashed var(--accent); border-radius:10px; color:var(--accent); cursor:pointer; margin:0; font-weight:600; }
+  .xbtn { position:absolute; top:8px; left:8px; width:32px; height:32px; border-radius:50%; border:0; background:#000a; color:#fff; font-size:16px; cursor:pointer; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; margin:8px 0; }
+  .stats div { background:var(--bg); border-radius:8px; padding:8px 4px; font-size:11px; color:var(--muted); }
+  .stats b { display:block; font-size:18px; color:var(--ink); }
+  .stats input { width:100%; padding:4px; font-size:18px; font-weight:700; text-align:center; background:transparent; border:0; border-bottom:1px dashed var(--line); }
+  .meter { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:4px 0 10px; } .meter i { display:block; height:100%; background:var(--accent); }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; } .chips span { font-size:12px; padding:3px 8px; border-radius:999px; background:var(--accent-soft); }
+  .items td { text-align:start; } .items td:last-child { text-align:end; color:var(--muted); white-space:nowrap; }
+  .meal { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; } .meal:last-child { border:0; }
+  .meal span { color:var(--muted); font-size:12px; white-space:nowrap; }
+  #f_type button { font-size:13px; padding:8px 0; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:6px; background:#b4532a22; color:var(--warn); }
+</style>
+</head>
+<body>
+<header><h1>Longevity</h1></header>
+<nav>
+  <button type="button" id="goHome">🏠 בית</button>
+  <button data-tab="checkin" class="on">צ'ק-אין יומי</button>
+  <button data-tab="cog">מבחן קוגניטיבי</button>
+  <button data-tab="body">גוף ולחץ דם</button>
+  <button data-tab="bench">מבחני כושר</button>
+  <button type="button" id="goDash" style="background:var(--accent);color:#fff;border-color:var(--accent)">📊 דשבורד</button>
+</nav>
+<main>
+
+<!-- ================= DAILY CHECK-IN ================= -->
+<section id="checkin" class="on">
+  <div class="card">
+    <label>תאריך</label><input type="date" id="ci_date">
+    <div class="hint">אפשר למלא גם על אתמול. מילוי שוב לאותו תאריך מעדכן את השורה.</div>
+  </div>
+  <div class="card"><h2>תזונה</h2>
+    <div class="row">
+      <div><label>חלבון (גרם, הערכה)</label><input type="number" inputmode="numeric" data-k="protein_g_est"></div>
+      <div><label>מנות ירקות/פירות</label><input type="number" inputmode="numeric" data-k="veg_servings"></div>
+    </div>
+    <div class="row">
+      <div><label>ארוחה אחרונה</label><input type="time" data-k="last_meal_time"></div>
+      <div><label>קפאין אחרון</label><input type="time" data-k="last_caffeine_time"></div>
+    </div>
+    <label>משקאות אלכוהול</label><input type="number" inputmode="numeric" data-k="alcohol_drinks">
+    <label>תוספים שלקחת</label><input type="text" data-k="supplements" placeholder="למשל: D, אומגה 3, מגנזיום">
+  </div>
+  <div class="card"><h2>הרגלים ומוח</h2>
+    <div class="row">
+      <div><label>אור בוקר (דק')</label><input type="number" inputmode="numeric" data-k="morning_light_min"></div>
+      <div><label>מסכים כבו בשעה</label><input type="time" data-k="screens_off_time"></div>
+    </div>
+    <div class="row">
+      <div><label>מדיטציה/נשימות (דק')</label><input type="number" inputmode="numeric" data-k="meditation_min"></div>
+      <div><label>למידה חדשה (דק')</label><input type="number" inputmode="numeric" data-k="learning_min"></div>
+    </div>
+    <label>מפגש חברתי משמעותי היום</label>
+    <div class="scale" data-k="social_connection" data-opts="כן,לא"></div>
+  </div>
+  <div class="card"><h2>איך אתה מרגיש (1 = נמוך, 5 = גבוה)</h2>
+    <label>אנרגיה</label><div class="scale" data-k="energy_1_5"></div>
+    <label>מצב רוח</label><div class="scale" data-k="mood_1_5"></div>
+    <label>מיקוד ובהירות</label><div class="scale" data-k="focus_1_5"></div>
+    <label>סטרס</label><div class="scale" data-k="stress_1_5"></div>
+    <label>הערות</label><textarea data-k="notes"></textarea>
+  </div>
+  <button class="primary" id="ci_save">שמירה</button>
+  <div class="msg" id="ci_msg"></div>
+</section>
+
+<!-- ================= COGNITIVE TEST ================= -->
+<section id="cog">
+  <div class="card" id="cog_intro">
+    <h2>מבחן קוגניטיבי שבועי (כ-4 דקות)</h2>
+    <p style="margin:0 0 8px">שלושה חלקים: זמן תגובה, זיכרון עבודה (2-Back) וטווח ספרות. המטרה היא מדד למעקב לאורך זמן, לא ציון. כדאי לעשות באותה שעה ובאותם תנאים בכל פעם, למשל בבוקר לפני קפה.</p>
+    <button class="primary" id="cog_start">התחלה</button>
+  </div>
+  <div class="card" id="cog_run" style="display:none">
+    <div id="cog_title" style="font-weight:600;margin-bottom:8px"></div>
+    <div id="stage"></div>
+    <div id="cog_controls" style="margin-top:10px"></div>
+    <div class="hint" id="cog_hint"></div>
+  </div>
+  <div class="card" id="cog_result" style="display:none"></div>
+  <div class="msg" id="cog_msg"></div>
+</section>
+
+<!-- ================= BODY & BP ================= -->
+<section id="body">
+  <div class="card"><h2>הרכב גוף</h2>
+    <div class="row">
+      <div><label>תאריך</label><input type="date" data-b="date" id="b_date"></div>
+      <div><label>שעה</label><input type="time" data-b="time" id="b_time"></div>
+    </div>
+    <div class="row">
+      <div><label>משקל (ק"ג)</label><input type="number" step="0.1" inputmode="decimal" data-b="weight_kg"></div>
+      <div><label>היקף מותניים (ס"מ)</label><input type="number" step="0.5" inputmode="decimal" data-b="waist_cm"></div>
+    </div>
+    <div class="hint">מותניים: בגובה הטבור, בסוף נשיפה רגילה.</div>
+    <div class="row">
+      <div><label>% שומן</label><input type="number" step="0.1" inputmode="decimal" data-b="body_fat_pct"></div>
+      <div><label>מסת שריר (ק"ג)</label><input type="number" step="0.1" inputmode="decimal" data-b="muscle_mass_kg"></div>
+    </div>
+    <div class="hint">שקילות ממשקל חכם של גרמין נמשכות אוטומטית. כאן רק מה שנמדד אחרת.</div>
+  </div>
+  <div class="card"><h2>לחץ דם</h2>
+    <div class="row">
+      <div><label>סיסטולי</label><input type="number" inputmode="numeric" data-b="bp_systolic"></div>
+      <div><label>דיאסטולי</label><input type="number" inputmode="numeric" data-b="bp_diastolic"></div>
+      <div><label>דופק</label><input type="number" inputmode="numeric" data-b="bp_pulse"></div>
+    </div>
+    <div class="hint">בבוקר, לפני קפה ואימון, אחרי 5 דקות ישיבה בשקט, זרוע בגובה הלב. מודדים פעמיים בהפרש דקה ורושמים ממוצע.</div>
+  </div>
+  <button class="primary" id="b_save">שמירה</button>
+  <div class="msg" id="b_msg"></div>
+</section>
+
+<!-- ================= BENCHMARKS ================= -->
+<section id="bench">
+  <div class="card">
+    <h2>מבחני כושר – פעם בחודש עד רבעון</h2>
+    <div class="hint">אחרי חימום, ביום מנוחה או קל. אותו סדר ואותם תנאים בכל פעם. אפשר לרשום רק חלק מהמבחנים.</div>
+    <label>תאריך</label><input type="date" data-m="date" id="m_date">
+  </div>
+  <div class="card"><h2>כוח</h2>
+    <div class="row">
+      <div><label>אחיזה שמאל (ק"ג)</label><input type="number" step="0.5" inputmode="decimal" data-m="grip_left_kg"></div>
+      <div><label>אחיזה ימין (ק"ג)</label><input type="number" step="0.5" inputmode="decimal" data-m="grip_right_kg"></div>
+    </div>
+    <div class="hint">דינמומטר ידני, הטוב מ-3 ניסיונות לכל יד.</div>
+    <label>תלייה ממתח (שניות)</label><input type="number" inputmode="numeric" data-m="dead_hang_sec">
+    <div class="hint">אחיזה רגילה, ידיים ישרות, עד שחרור.</div>
+    <label>שכיבות סמיכה (מקסימום ברצף)</label><input type="number" inputmode="numeric" data-m="pushups_max">
+    <div class="hint">גוף ישר, חזה כמעט נוגע ברצפה. נעצרים כשהטכניקה נשברת.</div>
+    <label>קימה מכיסא ב-30 שניות</label><input type="number" inputmode="numeric" data-m="sit_to_stand_30s">
+    <div class="hint">כיסא בגובה ~43 ס"מ, ידיים על החזה, עמידה מלאה בכל חזרה.</div>
+    <label>פלאנק (שניות)</label><input type="number" inputmode="numeric" data-m="plank_sec">
+    <label>סקוואט אוויר – מקסימום חזרות ב-2 דקות</label><input type="number" inputmode="numeric" data-m="air_squats_2min">
+    <div class="hint">ידיים קדימה, ירך לפחות במקביל לרצפה, עמידה מלאה למעלה. אפשר לעצור לנשימה – השעון ממשיך.</div>
+    <label>Sitting-Rising (ציון 0–10)</label><input type="number" step="0.5" inputmode="decimal" data-m="sitting_rising_score">
+    <div class="hint">ירידה לישיבה ברגליים משוכלות וקימה. מ-10 מורידים 1 לכל תמיכה (יד, ברך, אמה, צד רגל) ו-0.5 לנדנוד.</div>
+  </div>
+  <div class="card"><h2>סחיבת חקלאי (Farmer Carry)</h2>
+    <div class="row">
+      <div><label>משקל לכל יד (ק"ג)</label><input type="number" step="0.5" inputmode="decimal" data-m="farmer_carry_kg_per_hand"></div>
+      <div><label>זמן (שניות)</label><input type="number" inputmode="numeric" data-m="farmer_carry_sec"></div>
+    </div>
+    <div class="hint">יעד: משקל כולל כמשקל הגוף (חצי בכל יד), 2 דקות הליכה. גב זקוף, כתפיים למטה ואחורה. עוצרים כשמשקולת נוגעת ברצפה.</div>
+  </div>
+  <div class="card"><h2>שיווי משקל ואירובי</h2>
+    <label>עמידה על רגל אחת, עיניים עצומות (שניות)</label><input type="number" inputmode="numeric" data-m="single_leg_balance_sec">
+    <div class="hint">הטוב מ-3 ניסיונות, מקסימום 60. מבחן רגיש מאוד לשינויים עם הגיל.</div>
+    <div class="row">
+      <div><label>VO2max (מהשעון)</label><input type="number" step="0.1" inputmode="decimal" data-m="vo2max"></div>
+      <div><label>דופק במנוחה</label><input type="number" inputmode="numeric" data-m="resting_hr"></div>
+    </div>
+    <label>מבחן קופר – מרחק ב-12 דקות (מטר)</label><input type="number" inputmode="numeric" data-m="cooper_12min_m">
+    <div class="hint">אופציונלי. מאמץ מקסימלי – רק אם אתה רגיל לאימונים עצימים.</div>
+    <label>הערות</label><textarea data-m="notes"></textarea>
+  </div>
+  <button class="primary" id="m_save">שמירה</button>
+  <div class="msg" id="m_msg"></div>
+</section>
+
+</main>
+
+<script>
+/* PWA bridge: google.script.run -> POST to the Longevity API with the access key. */
+window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html' };
+(() => {
+  const API = 'https://script.google.com/macros/s/AKfycbw4SypENuvvgTe30omYcPYHxo1bbR33R4OK28D9e0QUpCA8yghZYbw7OwO_D1W7dNvqRQ/exec', TK = 'longevity_key', CACHE = 'longevity_data';
+  // A key can arrive in the URL hash (#k=..., from the setup QR). The hash never reaches a server.
+  const m = location.hash.match(/[#&]k=([0-9a-f]{64})/);
+  if (m) { localStorage.setItem(TK, m[1]); history.replaceState(null, '', location.pathname + location.search); window.__KEY_SAVED__ = true; }
+  addEventListener('hashchange', () => { if (/[#&]k=[0-9a-f]{64}/.test(location.hash)) location.reload(); });
+
+  function keyPrompt(msg) {
+    if (document.getElementById('pwaKey')) return;
+    const d = document.createElement('div');
+    d.id = 'pwaKey';
+    d.innerHTML = `<div style="position:fixed;inset:0;z-index:9999;background:rgba(5,8,12,.94);display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;direction:rtl;color:#e6edf3">
+      <div style="max-width:360px;width:100%;background:#121821;border:1px solid #243040;border-radius:18px;padding:22px">
+        <div style="font-size:20px;font-weight:700;margin-bottom:6px">🔑 מפתח גישה</div>
+        <div style="font-size:14px;color:#9fb0c3;line-height:1.5;margin-bottom:14px">${msg || 'הדבק את מפתח הגישה (64 תווים) מדף ההתקנה במחשב.'}</div>
+        <input id="pwaKeyIn" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste key"
+          style="width:100%;box-sizing:border-box;font:14px ui-monospace,monospace;padding:12px;border-radius:10px;border:1px solid #2c3a4d;background:#0b0f14;color:#e6edf3">
+        <button id="pwaKeyOk" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#3ddc97;color:#06210f;font-weight:700;font-size:16px">שמור</button>
+      </div></div>`;
+    document.body.appendChild(d);
+    document.getElementById('pwaKeyOk').onclick = () => {
+      const v = document.getElementById('pwaKeyIn').value.trim().toLowerCase();
+      if (!/^[0-9a-f]{64}$/.test(v)) { alert('המפתח צריך להיות 64 תווים (0-9, a-f)'); return; }
+      localStorage.setItem(TK, v); location.reload();
+    };
+  }
+
+  async function call(action, arg) {
+    const token = localStorage.getItem(TK);
+    if (!token) { keyPrompt(); throw new Error('נדרש מפתח גישה'); }
+    let j;
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, action, arg }) });
+      j = await r.json();
+    } catch (e) { throw new Error(navigator.onLine ? 'השרת לא זמין, נסה שוב' : 'אין חיבור לאינטרנט'); }
+    if (!j.ok) {
+      if (j.error === 'unauthorized') { localStorage.removeItem(TK); keyPrompt('המפתח לא התקבל. הדבק מפתח תקין.'); }
+      throw new Error(j.error || 'שגיאה');
+    }
+    if (action === 'getDashboardData') try { localStorage.setItem(CACHE, JSON.stringify(j.result)); } catch (e) {}
+    return j.result;
+  }
+
+  let first = true;
+  function makeRun(ok, fail) {
+    return new Proxy({}, { get(_, k) {
+      if (k === 'withSuccessHandler') return f => makeRun(f, fail);
+      if (k === 'withFailureHandler') return f => makeRun(ok, f);
+      return arg => {
+        // First dashboard load: draw the cached copy at once, then redraw with fresh data.
+        if (k === 'getDashboardData' && first) {
+          first = false;
+          const c = localStorage.getItem(CACHE);
+          if (c && ok) setTimeout(() => { try { ok(JSON.parse(c)); } catch (e) {} }, 0);
+        }
+        call(k, arg).then(r => ok && ok(r), e => { if (fail) fail(e); else console.error(e); });
+      };
+    }});
+  }
+  window.google = { script: { run: makeRun() } };
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if (window.__KEY_SAVED__) addEventListener('load', () => {
+    const t = document.createElement('div');
+    t.textContent = navigator.standalone ? 'המפתח נשמר ✓' : 'המפתח נשמר ✓  עכשיו: שתף ← הוסף למסך הבית';
+    t.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:9998;background:#3ddc97;color:#06210f;font:600 15px system-ui;padding:12px 14px;border-radius:12px;text-align:center;direction:rtl';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 7000);
+  });
+})();
+</script>
+<script>
+/* ---------- utils ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+function today() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function nowTime() { return new Date().toTimeString().slice(0, 5); }
+function say(id, text, err) { const m = $('#' + id); m.textContent = text; m.className = 'msg' + (err ? ' err' : ''); }
+function run(fn, data, msgId, btn) {
+  btn.disabled = true; say(msgId, 'שומר...');
+  google.script.run
+    .withSuccessHandler(r => { btn.disabled = false; say(msgId, r === 'updated' ? 'עודכן ✓' : 'נשמר ✓'); })
+    .withFailureHandler(e => { btn.disabled = false; say(msgId, 'שגיאה: ' + e.message, true); })[fn](data);
+}
+
+/* ---------- tabs ---------- */
+$$('nav button[data-tab]').forEach(b => b.onclick = () => {
+  $$('nav button[data-tab]').forEach(x => x.classList.toggle('on', x === b));
+  $$('section').forEach(s => s.classList.toggle('on', s.id === b.dataset.tab));
+});
+$('#goHome').onclick = () => { if (window.PWA_ROUTES) return void (location.href = PWA_ROUTES.home); google.script.run.withSuccessHandler(url => { window.top.location.href = url; }).getAppUrl(); };
+$('#goDash').onclick = () => {
+  if (window.PWA_ROUTES) return void (location.href = PWA_ROUTES.dashboard);
+  google.script.run.withSuccessHandler(url => { window.top.location.href = url + '?page=dashboard'; }).getAppUrl();
+};
+
+/* ---------- 1–5 scales ---------- */
+$$('.scale').forEach(sc => {
+  const opts = sc.dataset.opts ? sc.dataset.opts.split(',') : ['1', '2', '3', '4', '5'];
+  opts.forEach(o => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = o;
+    b.onclick = () => { const was = b.classList.contains('on'); $$('button', sc).forEach(x => x.classList.remove('on')); if (!was) b.classList.add('on'); };
+    sc.appendChild(b);
+  });
+});
+function scaleVal(sc) { const b = $('button.on', sc); if (!b) return ''; return /^\d$/.test(b.textContent) ? Number(b.textContent) : b.textContent; }
+function setScale(sc, v) { $$('button', sc).forEach(b => b.classList.toggle('on', String(v) !== '' && b.textContent === String(v))); }
+
+/* ---------- check-in ---------- */
+const ciDate = $('#ci_date');
+ciDate.value = today();
+function loadCheckin() {
+  google.script.run.withSuccessHandler(o => {
+    $$('#checkin [data-k]').forEach(el => {
+      const v = o ? (o[el.dataset.k] || '') : '';
+      if (el.classList.contains('scale')) setScale(el, v); else el.value = v;
+    });
+    say('ci_msg', o ? 'יש כבר צ\'ק-אין לתאריך הזה – שמירה תעדכן אותו' : '');
+  }).getCheckin(ciDate.value);
+}
+ciDate.onchange = loadCheckin;
+loadCheckin();
+$('#ci_save').onclick = function () {
+  const o = { date: ciDate.value };
+  $$('#checkin [data-k]').forEach(el => { o[el.dataset.k] = el.classList.contains('scale') ? scaleVal(el) : el.value; });
+  run('submitCheckin', o, 'ci_msg', this);
+};
+
+/* ---------- body ---------- */
+$('#b_date').value = today(); $('#b_time').value = nowTime();
+$('#b_save').onclick = function () {
+  const o = {}; $$('[data-b]').forEach(el => o[el.dataset.b] = el.value);
+  if (!o.weight_kg && !o.bp_systolic && !o.waist_cm && !o.body_fat_pct) { say('b_msg', 'לא הוזן אף ערך', true); return; }
+  run('submitBody', o, 'b_msg', this);
+};
+
+/* ---------- benchmarks ---------- */
+$('#m_date').value = today();
+$('#m_save').onclick = function () {
+  const o = {}; $$('[data-m]').forEach(el => o[el.dataset.m] = el.value);
+  run('submitBenchmarks', o, 'm_msg', this);
+};
+
+/* ================= COGNITIVE TEST ================= */
+const stage = $('#stage'), ctl = $('#cog_controls'), hint = $('#cog_hint'), title = $('#cog_title');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const median = a => { const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+let result = {};
+
+function waitTap() {
+  return new Promise(res => {
+    const h = e => { e.preventDefault(); stage.removeEventListener('pointerdown', h); res(performance.now()); };
+    stage.addEventListener('pointerdown', h);
+  });
+}
+
+/* Part 1: simple reaction time – 8 trials */
+async function reactionTest() {
+  title.textContent = 'חלק 1 מתוך 3: זמן תגובה';
+  hint.textContent = 'כשהריבוע הופך לירוק – לוחצים מהר ככל האפשר. לחיצה מוקדמת נספרת כטעות והניסיון חוזר.';
+  ctl.innerHTML = '';
+  stage.className = ''; stage.textContent = 'לחץ על הריבוע כדי להתחיל';
+  await waitTap();
+  const times = []; let falseStarts = 0;
+  while (times.length < 8) {
+    stage.className = ''; stage.textContent = 'המתן...';
+    let early = false;
+    const earlyH = () => { early = true; };
+    stage.addEventListener('pointerdown', earlyH);
+    await wait(1500 + Math.random() * 2500);
+    stage.removeEventListener('pointerdown', earlyH);
+    if (early) { falseStarts++; stage.textContent = 'מוקדם מדי'; await wait(900); continue; }
+    stage.className = 'go'; stage.textContent = 'עכשיו!';
+    const t0 = performance.now();
+    const t1 = await waitTap();
+    times.push(Math.round(t1 - t0));
+    stage.className = ''; stage.textContent = Math.round(t1 - t0) + ' ms';
+    await wait(700);
+  }
+  result.rt_median_ms = Math.round(median(times));
+  result.rt_best_ms = Math.min(...times);
+  result.rt_false_starts = falseStarts;
+}
+
+/* Part 2: 2-back – 30 letters, ~9 targets */
+async function nbackTest() {
+  title.textContent = 'חלק 2 מתוך 3: זיכרון עבודה (2-Back)';
+  hint.textContent = 'תוצג אות כל 2.5 שניות. לוחצים "זהה" כשהאות זהה לאות שהופיעה שתי אותיות קודם.';
+  const letters = 'BCDFGHKLMNPRST'.split('');
+  const N = 30, seq = [];
+  for (let i = 0; i < N; i++) {
+    if (i >= 2 && Math.random() < 0.3) seq.push(seq[i - 2]);
+    else { let c; do { c = letters[Math.floor(Math.random() * letters.length)]; } while (i >= 2 && c === seq[i - 2]); seq.push(c); }
+  }
+  ctl.innerHTML = '<button class="primary" id="nb_btn" type="button">זהה</button>';
+  stage.className = ''; stage.textContent = 'לחץ על הריבוע כדי להתחיל';
+  await waitTap();
+  let hits = 0, misses = 0, fa = 0, cr = 0, pressed = false;
+  const btn = $('#nb_btn');
+  btn.onclick = () => { pressed = true; btn.disabled = true; };
+  for (let i = 0; i < N; i++) {
+    pressed = false; btn.disabled = false;
+    stage.className = 'big'; stage.textContent = seq[i];
+    await wait(600);
+    stage.textContent = '';
+    await wait(1900);
+    btn.disabled = true;
+    if (i < 2) continue;
+    const target = seq[i] === seq[i - 2];
+    if (target && pressed) hits++; else if (target) misses++; else if (pressed) fa++; else cr++;
+  }
+  stage.className = '';
+  result.nback_hits = hits; result.nback_misses = misses; result.nback_false_alarms = fa;
+  result.nback_accuracy_pct = Math.round(100 * (hits + cr) / (N - 2));
+  ctl.innerHTML = '';
+}
+
+/* Part 3: forward digit span – start at 4, two tries per length */
+async function digitSpan() {
+  title.textContent = 'חלק 3 מתוך 3: טווח ספרות';
+  hint.textContent = 'יוצגו ספרות אחת אחרי השנייה. אחר כך מקלידים אותן באותו סדר.';
+  stage.className = ''; stage.textContent = 'לחץ על הריבוע כדי להתחיל';
+  await waitTap();
+  let len = 4, best = 0, failsAtLen = 0;
+  while (len <= 12) {
+    const digits = Array.from({ length: len }, () => Math.floor(Math.random() * 10));
+    ctl.innerHTML = '';
+    for (const d of digits) {
+      stage.className = 'big'; stage.textContent = d; await wait(800);
+      stage.textContent = ''; await wait(200);
+    }
+    stage.className = ''; stage.textContent = 'הקלד את הספרות';
+    ctl.innerHTML = '<input id="ds_in" inputmode="numeric" autocomplete="off" style="text-align:center;font-size:24px;letter-spacing:4px"><button class="primary" id="ds_ok" type="button">אישור</button>';
+    $('#ds_in').focus();
+    const answer = await new Promise(res => {
+      $('#ds_ok').onclick = () => res($('#ds_in').value.replace(/\D/g, ''));
+      $('#ds_in').onkeydown = e => { if (e.key === 'Enter') res($('#ds_in').value.replace(/\D/g, '')); };
+    });
+    if (answer === digits.join('')) { best = len; len++; failsAtLen = 0; stage.textContent = 'נכון ✓'; }
+    else if (++failsAtLen >= 2) { stage.textContent = 'סיום'; break; }
+    else { stage.textContent = 'לא מדויק – ניסיון נוסף באותו אורך'; }
+    ctl.innerHTML = '';
+    await wait(900);
+  }
+  result.digit_span_max = best;
+  ctl.innerHTML = '';
+}
+
+$('#cog_start').onclick = async () => {
+  result = {};
+  $('#cog_intro').style.display = 'none'; $('#cog_result').style.display = 'none';
+  $('#cog_run').style.display = 'block';
+  await reactionTest();
+  await nbackTest();
+  await digitSpan();
+  $('#cog_run').style.display = 'none';
+  result.date = today(); result.time = nowTime();
+  say('cog_msg', 'שומר...');
+  google.script.run
+    .withSuccessHandler(() => {
+      say('cog_msg', 'נשמר ✓');
+      google.script.run.withSuccessHandler(showCogHistory).getRecentCognitive();
+    })
+    .withFailureHandler(e => say('cog_msg', 'שגיאה: ' + e.message, true))
+    .submitCognitive(result);
+};
+
+function showCogHistory(rows) {
+  const box = $('#cog_result');
+  let html = '<h2>התוצאות שלך</h2><p style="margin:0 0 8px">זמן תגובה (חציון): <b>' + result.rt_median_ms + ' ms</b> · 2-Back: <b>' + result.nback_accuracy_pct + '%</b> · טווח ספרות: <b>' + result.digit_span_max + '</b></p>';
+  if (rows && rows.length > 1) {
+    html += '<table><tr><th>תאריך</th><th>תגובה ms</th><th>2-Back %</th><th>ספרות</th></tr>';
+    rows.forEach(r => html += '<tr><td>' + r.date + '</td><td>' + r.rt_median_ms + '</td><td>' + r.nback_accuracy_pct + '</td><td>' + r.digit_span_max + '</td></tr>');
+    html += '</table>';
+  }
+  html += '<div class="hint" style="margin-top:8px">שינוי בודד לא אומר הרבה. מסתכלים על מגמה לאורך שבועות, ומול שינה ו-HRV.</div>';
+  html += '<button class="primary" type="button" onclick="document.getElementById(\'cog_intro\').style.display=\'block\';this.parentNode.style.display=\'none\'">סגירה</button>';
+  box.innerHTML = html; box.style.display = 'block';
+}
+</script>
+</body>
+</html>
