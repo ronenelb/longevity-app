@@ -50,7 +50,19 @@
   .ring .c small { font-size:10px; color:var(--muted); margin-top:4px; letter-spacing:.06em; }
   .state { display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:16px; color:var(--st); }
   .state i { width:9px; height:9px; border-radius:50%; background:var(--st); box-shadow:0 0 10px var(--st); }
-  .act { font-size:13px; color:var(--ink2); line-height:1.5; margin-top:6px; }
+  .act { font-size:14px; color:var(--ink); line-height:1.5; margin-top:6px; font-weight:600; }
+  .why { list-style:none; margin:8px 0 0; padding:0; } .why li { font-size:12px; color:var(--ink2); line-height:1.45; padding-inline-start:12px; position:relative; margin-top:3px; }
+  .why li::before { content:''; position:absolute; inset-inline-start:0; top:7px; width:5px; height:5px; border-radius:50%; background:var(--st); }
+
+  /* how I feel */
+  .faces { display:flex; justify-content:space-between; gap:6px; }
+  .faces button { flex:1; aspect-ratio:1; max-width:58px; border-radius:16px; border:1px solid var(--line); background:var(--bg); font-size:26px; cursor:pointer;
+                  filter:grayscale(.85); opacity:.7; transition:transform .15s, filter .15s, opacity .15s; }
+  .faces button.on { filter:none; opacity:1; border-color:var(--accent); background:#3ad1c51a; transform:scale(1.08); }
+  .ftags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .ftags button { padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink2); font-size:12px; cursor:pointer; }
+  .ftags button.on { background:var(--accent); color:#04201d; border-color:var(--accent); font-weight:600; }
+  #feel .h span.ok { color:var(--good); }
 
   /* vitals */
   .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -141,6 +153,7 @@
   <div id="loading"><div class="skel"></div><div class="skel" style="width:40%"></div><div style="margin-top:12px">טוען…</div></div>
   <div id="app" style="display:none">
     <div class="card"><div class="hero" id="hero"></div></div>
+    <div class="card" id="feel"></div>
     <div class="g2" id="vitals" style="margin-bottom:12px"></div>
     <div class="card" id="food"></div>
     <div class="card" id="insight" style="display:none"></div>
@@ -446,11 +459,21 @@ function readiness() {
   const zWeek = ok(h.bsd) ? (h.rm - h.bm) / h.bsd : 0;
   const rhrD = lastR ? lastR.rhr - r.bm : 0;
   const sleep = lastS ? lastS.sleepScore : NaN;
-  let st, label, action;
-  if (zNight < -1.5 || rhrD > 5 || sleep < 55) { st = 'crit'; label = 'התאוששות נמוכה היום'; action = 'פעולה להיום: מנוחה פעילה – הליכה, מוביליטי, פילאטיס קל. שינה מוקדמת.'; }
-  else if (zWeek < -0.5 || zNight < -1 || rhrD > 3 || sleep < 70) { st = 'warn'; label = 'מוכנות חלקית'; action = 'פעולה להיום: אימון קל או בינוני. עדיפות להירדם מוקדם יותר.'; }
-  else { st = 'good'; label = 'מוכן לעומס'; action = 'פעולה להיום: יום טוב לאימון איכות או כוח כבד.'; }
+  let st, label;
+  if (zNight < -1.5 || rhrD > 5 || sleep < 55) { st = 'crit'; label = 'התאוששות נמוכה היום'; }
+  else if (zWeek < -0.5 || zNight < -1 || rhrD > 3 || sleep < 70) { st = 'warn'; label = 'מוכנות חלקית'; }
+  else { st = 'good'; label = 'מוכן לעומס'; }
+  // How the person says they feel today outranks the sensors when it is worse than they suggest.
+  const feel = todayFeel();
+  if (feel) {
+    const sick = feel.tags.includes('חולה');
+    if (sick || feel.v <= 2) { st = 'crit'; label = sick ? 'הגוף בהחלמה' : 'יום להתאושש'; }
+    else if (feel.v === 3 && st === 'good') { st = 'warn'; label = 'מוכנות חלקית'; }
+  }
+  const plan = dailyPlan(st, feel, lastS);
+  const action = 'פעולה להיום: ' + plan.title;
   const parts = [];
+  if (feel) parts.push(`דיווחת היום: ${FEEL_LABELS[feel.v - 1] || ''}${feel.tags.length ? (ok(feel.v) ? ' · ' : '') + feel.tags.join(', ') : ''}.`);
   if (lastH) parts.push(`HRV הלילה ${lastH.hrv} ms, ממוצע 7 ימים ${Math.round(h.rm)} מול Baseline של ${Math.round(h.bm)} (${signed(h.rm - h.bm)}).`);
   if (lastR) parts.push(`דופק במנוחה ${lastR.rhr} (${signed(rhrD)} מהרגיל).`);
   if (ok(sleep)) parts.push(`ציון שינה ${sleep}.`);
@@ -459,16 +482,49 @@ function readiness() {
   // 0–100 readiness estimate: HRV vs baseline (night + week), resting HR drift, sleep score. Same inputs as the status above.
   let score = 72 + 8 * clamp(zNight, -3, 2) + 6 * clamp(zWeek, -3, 2) - 2.5 * clamp(rhrD, -4, 12) + (ok(sleep) ? 0.35 * (sleep - 75) : 0);
   score = Math.round(clamp(score, st === 'good' ? 67 : 0, st === 'crit' ? 44 : st === 'warn' ? 66 : 100));
-  return { st, label, action, parts, score, lateBed, h, r, lastH, lastR, rhrD };
+  return { st, label, action, plan, parts, score, lateBed, h, r, lastH, lastR, rhrD, feel };
+}
+
+/* ---------- how I feel (one tap on Home; stored in the checkin tab as feel_1_5 / feel_tags) ---------- */
+const FEEL_FACES = ['😣', '😕', '😐', '🙂', '😄'];
+const FEEL_LABELS = ['ממש לא טוב', 'לא משהו', 'בסדר', 'טוב', 'מצוין'];
+const FEEL_TAGS = ['עייפות', 'כאב שרירים', 'סטרס', 'חולה', 'מחזור'];
+function localDay(d = new Date()) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
+function todayFeel() {
+  const row = (D.checkin || []).find(r => String(r.date).slice(0, 10) === localDay());
+  if (!row) return null;
+  const v = num(row.feel_1_5), tags = String(row.feel_tags || '').split(',').map(s => s.trim()).filter(Boolean);
+  return ok(v) || tags.length ? { v, tags } : null;
+}
+
+/* ---------- today's recommendation: one plain sentence, and the reasons behind it ---------- */
+function dailyPlan(st, feel, lastS) {
+  const tags = feel ? feel.tags : [], why = [];
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  let hardY = false;
+  try { const hm = hrMax(); hardY = (D.activities || []).some(a => { const d = parseD(a.date); return d && d.toDateString() === y.toDateString() && classify(a, hm) === 'hard'; }); } catch (e) {}
+  const sh = lastS ? lastS.sleepH : NaN;
+  if (ok(sh) && sh < 6.5) why.push(`הלילה ישנת ${r1(sh)} שעות בלבד`);
+  if (hardY) why.push('אתמול היה אימון עצים, והגוף עוד בונה ממנו');
+  if (tags.includes('עייפות')) why.push('דיווחת על עייפות');
+  if (tags.includes('סטרס')) why.push('סטרס מוריד HRV, ותנועה קלה בחוץ עוזרת להוריד אותו');
+  if (tags.includes('מחזור')) why.push('בימים הראשונים של המחזור HRV נמוך יותר באופן טבעי, אז לא להיבהל מהמספר');
+  let title;
+  if (tags.includes('חולה')) title = 'היום בלי אימון: שתייה, שינה, ולכל היותר הליכה קלה.';
+  else if (st === 'crit') title = 'יום התאוששות: הליכה של 20–30 דקות ומתיחות, ולישון מוקדם.';
+  else if (st === 'warn') title = 'אימון קל: 30–45 דקות בקצב שאפשר לדבר בו (Zone 2).';
+  else if (hardY || tags.includes('כאב שרירים')) title = 'יום טוב לאימון, רק לא עצים: Zone 2 ארוך, או כוח לשרירים אחרים.';
+  else title = 'יום טוב לאימון איכות: אינטרוולים או כוח כבד.';
+  return { title, why };
 }
 function renderReadiness() {
-  const { st, label, action, parts, score } = readiness();
+  const { st, label, action, plan, parts, score } = readiness();
   const icons = { good: '✓', warn: '!', crit: '✕' };
   const el = $('#hero');
   el.style.setProperty('--st', `var(--${st})`); el.style.setProperty('--st-bg', `var(--${st}-bg)`);
   const C = 2 * Math.PI * 40;
   const ring = `<div class="ring" role="img" aria-label="ציון מוכנות ${score} מתוך 100"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="var(--grid)" stroke-width="9"/><circle cx="46" cy="46" r="40" fill="none" stroke="var(--st)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C * score / 100} ${C}"/></svg><div><b>${score}</b><small>מוכנות</small></div></div>`;
-  el.innerHTML = `${ring}<div><div class="badge"><span class="dot" aria-hidden="true"></span>${icons[st]} ${label}</div><p>${parts.join(' ')}</p><div class="action">${action}</div></div>`;
+  el.innerHTML = `${ring}<div><div class="badge"><span class="dot" aria-hidden="true"></span>${icons[st]} ${label}</div><p>${parts.join(' ')}</p><div class="action">${action}</div>${plan.why.length ? `<p style="margin:6px 0 0;font-size:13px;opacity:.85">למה: ${plan.why.join(' · ')}</p>` : ''}</div>`;
 }
 
 /* ---------- tonight tiles ---------- */
@@ -1060,7 +1116,7 @@ function renderHome(data) {
   $('#hello').textContent = h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
   $('#date').textContent = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#sync').textContent = data.generated ? 'עודכן ' + data.generated.slice(11) : '';
-  [homeHero, homeVitals, homeFood, homeWeek, homeLong, homeInsight].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+  [homeHero, homeFeel, homeVitals, homeFood, homeWeek, homeLong, homeInsight].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
 }
 
 /* ring helper: animates from empty to value */
@@ -1078,8 +1134,34 @@ function homeHero() {
   el.style.setProperty('--st', `var(--${R.st})`);
   el.innerHTML = `<div class="ring" role="img" aria-label="מוכנות ${R.score} מתוך 100"><svg viewBox="0 0 100 100">${arc(42, 9, R.score / 100, 'var(--st)')}</svg>
       <div class="c"><b class="num">${R.score}</b><small>READINESS</small></div></div>
-    <div><div class="state"><i></i>${R.label}</div><div class="act">${R.action.replace('פעולה להיום: ', '')}</div></div>`;
+    <div><div class="state"><i></i>${R.label}</div><div class="act">${R.plan.title}</div>
+      ${R.plan.why.length ? `<ul class="why">${R.plan.why.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}</div>`;
   animate(el);
+}
+
+/* one tap "how do I feel": saved to today's check-in, and it reshapes today's readiness and plan */
+function homeFeel() {
+  const f = todayFeel() || { v: NaN, tags: [] }, el = $('#feel');
+  el.innerHTML = `<div class="h"><b>איך ההרגשה היום?</b><span id="feelMsg">${ok(f.v) ? FEEL_LABELS[f.v - 1] : 'לחיצה אחת'}</span></div>
+    <div class="faces">${FEEL_FACES.map((e, i) => `<button type="button" data-v="${i + 1}" class="${f.v === i + 1 ? 'on' : ''}" aria-label="${FEEL_LABELS[i]}">${e}</button>`).join('')}</div>
+    <div class="ftags">${FEEL_TAGS.map(t => `<button type="button" data-t="${t}" class="${f.tags.includes(t) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const save = (v, tags) => {
+    const date = localDay();
+    let row = (D.checkin || []).find(r => String(r.date).slice(0, 10) === date);
+    if (!row) { row = { date }; (D.checkin = D.checkin || []).push(row); }
+    row.feel_1_5 = ok(v) ? String(v) : ''; row.feel_tags = tags.join(', ');
+    homeFeel(); try { homeHero(); } catch (e) {}
+    const msg = $('#feelMsg');
+    google.script.run
+      .withSuccessHandler(() => { msg.textContent = 'נשמר ✓'; msg.className = 'ok'; })
+      .withFailureHandler(e => { msg.textContent = 'לא נשמר: ' + e.message; msg.className = ''; })
+      .submitFeel({ date, feel_1_5: ok(v) ? v : null, feel_tags: tags });
+  };
+  el.querySelectorAll('.faces button').forEach(b => b.onclick = () => save(+b.dataset.v === f.v ? NaN : +b.dataset.v, f.tags));
+  el.querySelectorAll('.ftags button').forEach(b => b.onclick = () => {
+    const t = b.dataset.t, tags = f.tags.includes(t) ? f.tags.filter(x => x !== t) : f.tags.concat(t);
+    save(f.v, tags);
+  });
 }
 
 function homeVitals() {
