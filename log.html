@@ -295,7 +295,15 @@ window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.htm
     };
   }
   window.google = { script: { run: makeRun() } };
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator) {
+    // When a new version takes over, reload once so it shows right away (not on the open after next).
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
+    // Coming back to the app after a while counts as opening it: look for a new version then too.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+  }
   if (window.__KEY_SAVED__) addEventListener('load', () => {
     const t = document.createElement('div');
     t.textContent = navigator.standalone ? 'המפתח נשמר ✓' : 'המפתח נשמר ✓  עכשיו: שתף ← הוסף למסך הבית';
