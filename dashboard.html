@@ -211,7 +211,10 @@
 /* PWA bridge: google.script.run -> POST to the Longevity API with the access key. */
 window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html' };
 (() => {
-  const API = 'https://script.google.com/macros/s/AKfycbw4SypENuvvgTe30omYcPYHxo1bbR33R4OK28D9e0QUpCA8yghZYbw7OwO_D1W7dNvqRQ/exec', TK = 'longevity_key', CACHE = 'longevity_data';
+  const API = 'https://script.google.com/macros/s/AKfycbw4SypENuvvgTe30omYcPYHxo1bbR33R4OK28D9e0QUpCA8yghZYbw7OwO_D1W7dNvqRQ/exec', TK = 'longevity_key', AS = 'longevity_as';
+  const asUser = () => localStorage.getItem(AS) || '';
+  const CACHE = () => 'longevity_data' + (asUser() ? ':' + asUser() : '');
+  if (localStorage.getItem('longevity_view') === 'lite') document.documentElement.classList.add('lite');
   // A key can arrive in the URL hash (#k=..., from the setup QR). The hash never reaches a server.
   const m = location.hash.match(/[#&]k=([0-9a-f]{64})/);
   if (m) { localStorage.setItem(TK, m[1]); history.replaceState(null, '', location.pathname + location.search); window.__KEY_SAVED__ = true; }
@@ -242,14 +245,17 @@ window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.htm
     if (!token) { keyPrompt(); throw new Error('נדרש מפתח גישה'); }
     let j;
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, action, arg }) });
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, action, arg, as: asUser() || undefined }) });
       j = await r.json();
     } catch (e) { throw new Error(navigator.onLine ? 'השרת לא זמין, נסה שוב' : 'אין חיבור לאינטרנט'); }
     if (!j.ok) {
       if (j.error === 'unauthorized') { localStorage.removeItem(TK); keyPrompt('המפתח לא התקבל. הדבק מפתח תקין.'); }
       throw new Error(j.error || 'שגיאה');
     }
-    if (action === 'getDashboardData') try { localStorage.setItem(CACHE, JSON.stringify(j.result)); } catch (e) {}
+    if (action === 'getDashboardData') {
+      try { localStorage.setItem(CACHE(), JSON.stringify(j.result)); } catch (e) {}
+      userUi(j.result);
+    }
     return j.result;
   }
 
@@ -262,12 +268,29 @@ window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.htm
         // First dashboard load: draw the cached copy at once, then redraw with fresh data.
         if (k === 'getDashboardData' && first) {
           first = false;
-          const c = localStorage.getItem(CACHE);
+          const c = localStorage.getItem(CACHE());
           if (c && ok) setTimeout(() => { try { ok(JSON.parse(c)); } catch (e) {} }, 0);
         }
         call(k, arg).then(r => ok && ok(r), e => { if (fail) fail(e); else console.error(e); });
       };
     }});
+  }
+  // Reduced report for pilot users; for the admin, a switcher between users.
+  function userUi(d) {
+    const lite = d.user && d.user.view === 'lite';
+    localStorage.setItem('longevity_view', lite ? 'lite' : 'full');
+    document.documentElement.classList.toggle('lite', lite);
+    const users = d.users || [];
+    let sw = document.getElementById('pwaUsers');
+    if (users.length < 2) { if (sw) sw.remove(); return; }
+    if (!sw) { sw = document.createElement('div'); sw.id = 'pwaUsers'; document.body.appendChild(sw); }
+    const cur = (d.user && d.user.id) || 'me';
+    sw.innerHTML = users.map(u => `<button data-u="${u.id}" class="${u.id === cur ? 'on' : ''}">${u.name}</button>`).join('');
+    sw.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.u === cur) return;
+      if (b.dataset.u === 'me') localStorage.removeItem(AS); else localStorage.setItem(AS, b.dataset.u);
+      location.reload();
+    });
   }
   window.google = { script: { run: makeRun() } };
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
@@ -279,6 +302,13 @@ window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.htm
   });
 })();
 </script>
+<style>
+html.lite #nLog, html.lite #nSheet, html.lite #s-age, html.lite #s-trends, html.lite #s-labs, html.lite #bench, html.lite #nav a[href="#s-age"], html.lite #nav a[href="#s-trends"], html.lite #nav a[href="#s-labs"] { display: none !important; }
+#pwaUsers { position: fixed; z-index: 60; top: calc(8px + env(safe-area-inset-top)); left: 10px; display: flex; gap: 2px; padding: 3px;
+  background: rgba(18,24,33,.92); border: 1px solid #2c3a4d; border-radius: 999px; backdrop-filter: blur(8px); direction: rtl; }
+#pwaUsers button { border: 0; background: none; color: #9fb0c3; font: 600 12px system-ui, sans-serif; padding: 5px 10px; border-radius: 999px; }
+#pwaUsers button.on { background: #3ddc97; color: #06210f; }
+</style>
 <script>
 /* Shared dashboard logic: data prep, metrics and Dashboard renderers. Included by Dashboard.html and Home.html. */
 /* ===================== data loading ===================== */
