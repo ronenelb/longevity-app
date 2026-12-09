@@ -59,8 +59,8 @@
   .faces button { flex:1; aspect-ratio:1; max-width:58px; border-radius:16px; border:1px solid var(--line); background:var(--bg); font-size:26px; cursor:pointer;
                   filter:grayscale(.85); opacity:.7; transition:transform .15s, filter .15s, opacity .15s; }
   .faces button.on { filter:none; opacity:1; border-color:var(--accent); background:#3ad1c51a; transform:scale(1.08); }
-  .ftags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .ftags button { padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink2); font-size:12px; cursor:pointer; }
+  .ftags { display:flex; gap:6px; margin-top:10px; }
+  .ftags button { flex:1 1 auto; white-space:nowrap; padding:6px 8px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink2); font-size:12px; cursor:pointer; }
   .ftags button.on { background:var(--accent); color:#04201d; border-color:var(--accent); font-weight:600; }
   .ftags button.allok { border-color:var(--good); color:var(--good); font-weight:600; }
   .ftags button.allok.on { background:var(--good); color:#04201d; }
@@ -427,7 +427,7 @@ function readiness() {
 /* ---------- how I feel (one tap on Home; stored in the checkin tab as feel_1_5 / feel_tags) ---------- */
 const FEEL_FACES = ['😣', '😕', '😐', '🙂', '😄'];
 const FEEL_LABELS = ['ממש לא טוב', 'לא משהו', 'בסדר', 'טוב', 'מצוין'];
-const FEEL_TAGS = ['עייפות', 'כאב שרירים', 'סטרס', 'חולה', 'מחזור'];
+const FEEL_TAGS = ['עייפות', 'כאב שרירים', 'סטרס', 'חולה'];
 function localDay(d = new Date()) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
 function todayFeel() {
   const row = (D.checkin || []).find(r => String(r.date).slice(0, 10) === localDay());
