@@ -496,6 +496,27 @@ function makeDemoData() {
   };
 }
 
+/* An anonymous habit trainee for the demo's "מתאמנים" section: a made-up smoking-cessation journey
+   (mapping week, preparation, quit 16 days ago, one slip yesterday) over the demo user's own Garmin rows. No names. */
+function makeDemoTrainees(D) {
+  const pad = n => String(n).padStart(2, '0');
+  const day = n => { const x = new Date(); x.setDate(x.getDate() - n); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
+  const T = ['קפה', 'אחרי אוכל', 'סטרס', 'נהיגה', 'הפסקה בעבודה'];
+  const log = [];
+  for (let n = 30; n >= 0; n--) {
+    if (n === 20 || n === 3) continue; // days without a check-in
+    const cigs = n >= 17 ? [5, 4, 4, 3, 5, 4, 4, 3, 4, 2, 3, 2, 3, 2][30 - n] : n === 1 ? 2 : 0;
+    const trig = n >= 17 ? [T[0], T[(n % 3) + 1]] : n <= 2 ? ['סטרס'] : n % 4 ? [] : ['קפה'];
+    log.push({ date: day(n), cigarettes: String(cigs), urges_resisted: String(n >= 17 ? 0 : 1 + (n % 4)), triggers: trig.join(', '),
+      ifthen_used: n < 17 && n % 2 ? 'yes' : 'no', craving_0_10: String(n >= 17 ? '' : n <= 2 ? 8 : 5), confidence_0_10: String(n >= 17 ? 6 : n <= 1 ? 5 : 8), note: '' });
+  }
+  const profile = { start_date: day(30), quit_date: day(16), baseline_cigs_per_day: '4', years_smoking: '20', why: 'לרוץ 10 ק"מ ולהיות בריא לילדים',
+    top_triggers: 'קפה, סטרס, נהיגה', if_then_1: 'אם אני שותה קפה בבוקר, אז אני יוצא להליכה של 5 דקות במקום סיגריה',
+    if_then_2: 'אם אני בלחץ בעבודה, אז 10 נשימות עמוקות ומים קרים', if_then_3: '', maccabi_program: 'yes', meds_with_doctor: 'no' };
+  return [{ id: 'demo-trainee', name: 'מתאמן לדוגמה', hasCoach: false, habits: { profile, log, notes: [{ date: day(5), type: 'note', text: 'שיחת היכרות, נקבע תאריך הפסקה' }] },
+    daily: D.daily, activities: D.activities, body: D.body, benchmarks: D.benchmarks, profile: [], plan: {}, checkins: [], weekly: [], url: '', gids: {} }];
+}
+
 (() => {
   const DATA = makeDemoData();
   const SAMPLE = { meal_type: 'lunch', summary_he: 'דוגמה: סלט קינואה עם עוף, ירקות וטחינה', confidence: 'medium',
@@ -513,6 +534,7 @@ function makeDemoData() {
       items_json: '[]', protein_g: t.protein_g, fiber_g: t.fiber_g, kcal: t.kcal, carbs_g: t.carbs_g, fat_g: t.fat_g, plants: (o.plants || []).join(', '),
       plant_count: (o.plants || []).length, upf_pct: o.upf_pct, omega3_fish: o.omega3_fish ? 1 : 0, alcohol_drinks: o.alcohol_drinks || 0, confidence: o.confidence, notes: '', source: 'demo' }); return 'added'; },
     getAppUrl: () => '', getCheckin: () => null, getRecentCognitive: () => [],
+    getTraineesData: () => makeDemoTrainees(DATA),
   };
   function makeRun(ok, fail) {
     return new Proxy({}, { get(_, k) {
@@ -534,7 +556,7 @@ function makeDemoData() {
 .demo-ribbon { position: sticky; top: 0; z-index: 50; text-align: center; font: 600 12px system-ui, sans-serif; letter-spacing: .02em;
   color: #0b0f14; background: linear-gradient(90deg, #f7b267, #3ddc97); padding: calc(5px + env(safe-area-inset-top)) 10px 5px; direction: rtl; }
 /* trimmed report for the pilot */
-#nLog, #nSheet, #s-age, #bench, #s-trainees, #nav a[href="#s-age"], #nav a[href="#s-trainees"], #s-labs, #nav a[href="#s-labs"], #s-trends, #nav a[href="#s-trends"] { display: none !important; }
+#nLog, #nSheet, #s-age, #bench, #nav a[href="#s-age"], #s-labs, #nav a[href="#s-labs"], #s-trends, #nav a[href="#s-trends"] { display: none !important; }
 </style>
 <script>
 /* Shared logic: data prep and metrics. Included by Dashboard.html, Home.html, Coach.html and Habits.html; the Dashboard's drawing code lives in Dashboard.html. */
