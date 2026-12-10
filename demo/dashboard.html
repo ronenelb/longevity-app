@@ -142,6 +142,7 @@
   .tr-conf { display:flex; align-items:flex-end; gap:4px; height:46px; margin-top:4px; direction:ltr; }
   .tr-conf div { flex:1; max-width:28px; background:var(--series-1); border-radius:3px 3px 0 0; position:relative; min-height:2px; }
   .tr-conf div span { position:absolute; top:-15px; left:0; right:0; text-align:center; font-size:10px; color:var(--ink2); }
+  .tr-links { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; } .tr-links .btn { font-size:12px; padding:5px 10px; }
   .tr-side { font-size:12px; color:var(--ink2); margin-top:10px; border-top:1px solid var(--grid); padding-top:8px; }
   @media (max-width:600px) {
     .labgroup td:nth-child(5), .labgroup th:nth-child(5) { display:none; }
@@ -1219,6 +1220,8 @@ function renderTrainees(list) {
       <div class="tr-sub">14 הימים האחרונים · כחול = יום עם תנועה</div>
       <div class="tr-sub" style="margin-top:10px">ביטחון (0–10) לאורך השבועות</div>
       ${conf.length ? `<div class="tr-conf">${conf.map(c => `<div style="height:${Math.max(4, c.v * 10)}%" title="${c.week}"><span>${c.v}</span></div>`).join('')}</div>` : '<div class="empty">עוד אין סיכום שבועי</div>'}
+      ${t.url ? `<div class="tr-links">${[['plan', '📝 התוכנית'], ['coach_checkin', '✅ צ\'ק-אינים'], ['weekly', '🗓 סיכומים שבועיים']]
+        .filter(([k]) => t.gids && t.gids[k] != null).map(([k, l]) => `<a class="btn" target="_blank" rel="noopener" href="${esc(t.url)}#gid=${t.gids[k]}">${l}</a>`).join('')}</div>` : ''}
       <div class="tr-side">משקל, ממוצע שבועי: ${w.length ? w.slice(-4).map(x => `<bdi>${x.avg}</bdi>`).join(' ← ') + ' ק"ג' : 'אין שקילות ב-60 הימים האחרונים'}</div>
     </div>`;
   }).join('');
