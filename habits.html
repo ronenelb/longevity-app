@@ -125,6 +125,12 @@ html{scroll-padding-top:64px}
   .msg { text-align:center; font-size:13px; color:var(--muted); min-height:18px; margin-top:8px; } .msg.err { color:var(--crit-ink); }
   .toast { position:fixed; top:14px; left:14px; right:14px; z-index:30; background:var(--good); color:var(--accent-ink); font-weight:700; text-align:center; padding:12px; border-radius:12px; display:none; box-shadow:var(--shadow2); }
   #loading { padding:80px 0; text-align:center; color:var(--muted); }
+  .rng.unset b { color:var(--muted); } .rng.unset input { opacity:.45; }
+  .ghost { width:100%; min-height:44px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:600 14px Heebo,sans-serif; cursor:pointer; margin-top:10px; }
+  .cta { border:2px dashed var(--accent); } .cta b { display:block; font-size:16px; margin-bottom:4px; } .cta p { margin:0 0 10px; font-size:13.5px; color:var(--ink2); line-height:1.5; }
+  textarea { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink); font:16px Heebo,sans-serif; min-height:58px; resize:vertical; }
+  .hint { font-size:12.5px; color:var(--muted); margin:-2px 0 8px; line-height:1.45; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .two .q { margin-top:12px; }
 </style>
 </head>
 <body>
@@ -136,9 +142,11 @@ html{scroll-padding-top:64px}
   </header>
   <div id="loading">טוען…</div>
   <div id="app" style="display:none">
+    <div class="card cta" id="cta" style="display:none"><b>📝 קודם כל: הפרופיל שלך</b><p>2–3 דקות: מתי מתחילים, למה זה חשוב לך, מה מפעיל את הרצון לעשן, ותוכניות האם-אז.</p><button class="primary" style="margin:0" id="openPf1">למילוי הפרופיל</button></div>
     <div class="card hero" id="hero"></div>
     <button class="primary" id="openCi">צ'ק-אין · 10 שניות</button>
     <div class="card rem" id="plan"></div>
+    <button class="ghost" id="openPf2" style="margin:-2px 0 12px">✎ עריכת הפרופיל והתוכנית</button>
     <div class="card" id="body"></div>
     <div class="card" id="xp"></div>
     <div class="card ahead" id="ahead"></div>
@@ -155,6 +163,9 @@ html{scroll-padding-top:64px}
   <div class="step"><button data-s="cigarettes" data-d="-1" aria-label="פחות">−</button><b id="vCig">0</b><button data-s="cigarettes" data-d="1" aria-label="עוד">+</button></div>
   <div class="q"><b>דחפים שעברו</b> (רצית, ולא עישנת)</div>
   <div class="step"><button data-s="urges_resisted" data-d="-1" aria-label="פחות">−</button><b id="vUrg">0</b><button data-s="urges_resisted" data-d="1" aria-label="עוד">+</button></div>
+  <div class="q"><b>כמה חזק היה הדחף הכי חזק היום?</b> <span>(לא חובה)</span></div>
+  <div class="rng unset" id="ciCravW"><input type="range" min="0" max="10" step="1" id="ciCrav" aria-label="עוצמת הדחף 0 עד 10"><b id="ciCravV">–</b></div>
+  <div class="ends"><span>0 · בכלל לא</span><span>10 · חזק מאוד</span></div>
   <div class="q">מה הפעיל את הרצון? <span>(אפשר כמה)</span></div>
   <div class="opts" id="ciTrig"></div>
   <div id="ciIf">
@@ -168,6 +179,37 @@ html{scroll-padding-top:64px}
   <input id="ciNote" maxlength="300">
   <button class="primary" id="ciSave" style="margin-top:16px">שמירה</button>
   <div class="msg" id="ciMsg"></div>
+</div>
+
+<div class="sheet" id="pfSheet" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+  <div class="grab"></div>
+  <h2 id="pfTitle">הפרופיל שלי</h2>
+  <div class="hint" style="margin-top:4px">ממלאים את מה שידוע עכשיו. אפשר לחזור ולעדכן בכל זמן.</div>
+  <div class="two">
+    <div><div class="q"><b>מתחילים לרשום</b></div><input type="date" id="pf_start_date"></div>
+    <div><div class="q"><b>יום ההפסקה</b></div><input type="date" id="pf_quit_date"></div>
+  </div>
+  <div class="hint" style="margin-top:6px">השבוע הראשון הוא שבוע מיפוי: מעשנים כרגיל ורק רושמים. את יום ההפסקה כדאי לקבוע שבוע–שבועיים אחרי ההתחלה. אפשר להשאיר ריק ולקבוע יחד.</div>
+  <div class="two">
+    <div><div class="q">סיגריות ביום היום</div><input type="number" inputmode="decimal" min="0" max="99" id="pf_baseline_cigs_per_day"></div>
+    <div><div class="q">כמה שנים אתה מעשן</div><input type="number" inputmode="numeric" min="0" max="80" id="pf_years_smoking"></div>
+  </div>
+  <div class="q"><b>למה זה חשוב לך?</b> (מעבר ל"כי צריך")</div>
+  <textarea id="pf_why" maxlength="500" placeholder="למשל: לרוץ בלי להשתעל, להיות בכושר בשביל הילדים"></textarea>
+  <div class="q"><b>מה הכי מפעיל אצלך את הרצון לעשן?</b></div>
+  <div class="opts" id="pfTrig"></div>
+  <input id="pfTrigMore" maxlength="200" placeholder="עוד, מופרד בפסיק" style="margin-top:8px">
+  <div class="q"><b>תוכניות אם-אז</b></div>
+  <div class="hint">"אם [הטריגר], אז [מה אני עושה במקום]". הכי טוב: פעולה קצרה וספציפית, שאפשר לעשות תוך דקה.</div>
+  <textarea id="pf_if_then_1" maxlength="300" placeholder="אם אני שותה קפה בבוקר, אז אני יוצא ל-5 דקות הליכה במקום סיגריה"></textarea>
+  <textarea id="pf_if_then_2" maxlength="300" placeholder="אם אני בלחץ בעבודה, אז 10 נשימות עמוקות וכוס מים קרים" style="margin-top:8px"></textarea>
+  <textarea id="pf_if_then_3" maxlength="300" placeholder="אם ..., אז ..." style="margin-top:8px"></textarea>
+  <div class="q">משתתף בתוכנית הגמילה של מכבי?</div>
+  <div class="opts" data-pf="maccabi_program"><button data-v="yes">כן</button><button data-v="no">לא</button></div>
+  <div class="q">טיפול תרופתי בליווי רופא?</div>
+  <div class="opts" data-pf="meds_with_doctor"><button data-v="yes">כן</button><button data-v="no">לא</button></div>
+  <button class="primary" id="pfSave" style="margin-top:16px">שמירה</button>
+  <div class="msg" id="pfMsg"></div>
 </div>
 
 <script>
@@ -340,7 +382,7 @@ function prepare(data) {
     steps: num(r.steps), mod: num(r.moderate_min), vig: num(r.vigorous_min),
     bed: hm2min(r.sleep_start), wake: wakeMin(r.sleep_end),
     deep: num(r.deep_min), rem: num(r.rem_min), light: num(r.light_min), awake: num(r.awake_min),
-    fitAge: num(r.fitness_age),
+    fitAge: num(r.fitness_age), vo2: num(r.vo2max), vo2Bike: num(r.vo2max_cycling), // VO2max: Garmin, only on days it was re-estimated
   })).filter(r => r.date).sort((a, b) => a.date - b.date);
   PROFILE = readProfile(data.profile || []);
 }
@@ -786,7 +828,10 @@ function habitStats(h, now = new Date()) {
     const pre = dr.filter(r => r.k < quit && r.k >= addDaysK(quit, -14)), post = dr.filter(r => r.k >= quit && r.k <= today);
     const post7 = post.filter(r => r.k > addDaysK(today, -7));
     const row = (key, label, unit, better, b, a, dig = 0) => ({ key, label, unit, better, before: b.v, after: a.v, nB: b.n, nA: a.n, dig });
-    const vo = (h.benchmarks || []).map(r => ({ k: isoK(r.date), v: num(r.vo2max) })).filter(r => r.k && ok(r.v)).sort((a, b) => a.k < b.k ? -1 : 1);
+    // VO2max: Garmin's estimate (running, else cycling) and any fitness test, the latest before vs the latest since
+    const vo = (h.benchmarks || []).map(r => ({ k: isoK(r.date), v: num(r.vo2max) || num(r.vo2max_cycling) }))
+      .concat((h.daily || []).map(r => ({ k: isoK(r.date), v: num(r.vo2max) || num(r.vo2max_cycling) })))
+      .filter(r => r.k && ok(r.v) && r.v > 0).sort((a, b) => a.k < b.k ? -1 : 1);
     const voB = vo.filter(r => r.k < quit).slice(-1)[0], voA = vo.filter(r => r.k >= quit).slice(-1)[0];
     const wt = (h.body || []).map(r => ({ k: isoK(r.date), v: num(r.weight_kg) })).filter(r => r.k && ok(r.v) && r.v > 0);
     const wtLast = wt.filter(r => r.k < quit).sort((x, y) => x.k < y.k ? -1 : 1).slice(-1)[0]; // no weigh-in in the 30 days before: the last one before
@@ -841,8 +886,11 @@ function renderHabits(data) {
   $('#app').style.display = '';
   H = habitStats(habitInput());
   [hHero, hPlan, hBody, hXp, hAhead].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+  const filled = ['start_date', 'why', 'if_then_1', 'top_triggers'].filter(k => H.p[k]).length;
+  $('#cta').style.display = filled < 2 ? '' : 'none';
   $('#openCi').textContent = H.todayLog ? '✓ הצ\'ק-אין של היום · עריכה' : 'צ\'ק-אין · 10 שניות';
   if (sessionStorage.getItem('habits_open')) { sessionStorage.removeItem('habits_open'); openCheckin(); }
+  else if (/profile/.test(location.hash) && !window.__pfShown) { window.__pfShown = true; openProfile(); }
 }
 
 function hHero() {
@@ -886,7 +934,7 @@ function hBody() {
     <table class="ba"><tr><th></th><th>לפני</th><th>מאז</th><th></th></tr>
     ${rows.map(r => `<tr><td>${r.label}</td><td>${fmtV(r.before, r.dig)}</td><td>${fmtV(r.after, r.dig)}</td><td>${arrow(r)}</td></tr>`).join('')}</table>
     ${H.sleepDown ? '<div class="note hot">השינה ירדה: צפוי בשבועות הראשונים, חלק מהגמילה מניקוטין, ולרוב חולף.</div>' : ''}
-    <div class="note">חץ ירוק = שינוי לטובה. VO2max מגיע ממבחני הכושר, כשיש.</div>`;
+    <div class="note">חץ ירוק = שינוי לטובה. VO2max: ההערכה של Garmin (או מבחן כושר), האחרונה לפני ההפסקה מול האחרונה מאז.</div>`;
 }
 
 function hXp() {
@@ -922,6 +970,8 @@ function ciPaint() {
   $$('#ciTrig button').forEach(b => b.classList.toggle('on', CI.trig.includes(b.dataset.v)));
   $$('#ciIfOpts button').forEach(b => b.classList.toggle('on', b.dataset.v === CI.ifthen_used));
   $('#ciConf').value = CI.confidence_0_10; $('#ciConfV').textContent = CI.confidence_0_10;
+  const cv = CI.craving_0_10 === '' || CI.craving_0_10 == null ? '' : +CI.craving_0_10;
+  $('#ciCravW').classList.toggle('unset', cv === ''); $('#ciCrav').value = cv === '' ? 5 : cv; $('#ciCravV').textContent = cv === '' ? '–' : cv;
 }
 function loadCi(date) {
   ciDate = date;
@@ -943,12 +993,14 @@ function loadCi(date) {
 }
 $$('.step button').forEach(b => b.onclick = () => { const k = b.dataset.s; CI[k] = Math.max(0, Math.min(99, CI[k] + +b.dataset.d)); ciPaint(); });
 $$('#ciIfOpts button').forEach(b => b.onclick = () => { CI.ifthen_used = CI.ifthen_used === b.dataset.v ? '' : b.dataset.v; ciPaint(); });
+$('#ciCrav').oninput = () => { CI.craving_0_10 = +$('#ciCrav').value; ciPaint(); };
+$('#ciCravV').onclick = () => { CI.craving_0_10 = ''; ciPaint(); }; // tap the number to clear it
 $('#ciConf').oninput = () => { CI.confidence_0_10 = +$('#ciConf').value; $('#ciConfV').textContent = CI.confidence_0_10; };
 function openCheckin() { loadCi(localDay()); openS('#ciSheet'); }
 $('#openCi').onclick = openCheckin;
 $('#ciSave').onclick = () => {
   const o = { date: ciDate, cigarettes: String(CI.cigarettes), urges_resisted: String(CI.urges_resisted), triggers: CI.trig.join(', '),
-    ifthen_used: CI.ifthen_used, craving_0_10: String(CI.craving_0_10 || ''), confidence_0_10: String(CI.confidence_0_10), note: $('#ciNote').value.trim() };
+    ifthen_used: CI.ifthen_used, craving_0_10: CI.craving_0_10 === '' || CI.craving_0_10 == null ? '' : String(CI.craving_0_10), confidence_0_10: String(CI.confidence_0_10), note: $('#ciNote').value.trim() };
   const btn = $('#ciSave'); btn.disabled = true; btn.textContent = 'שומר…';
   google.script.run
     .withSuccessHandler(() => {
@@ -960,6 +1012,45 @@ $('#ciSave').onclick = () => {
     })
     .withFailureHandler(e => { btn.disabled = false; btn.textContent = 'שמירה'; $('#ciMsg').textContent = 'לא נשמר: ' + e.message; $('#ciMsg').className = 'msg err'; })
     .submitHabitLog(o);
+};
+
+/* ---------- habit profile (the trainee fills it in; the coach sees it in the sheet) ---------- */
+const PF_TEXT = ['start_date', 'quit_date', 'baseline_cigs_per_day', 'years_smoking', 'why', 'if_then_1', 'if_then_2', 'if_then_3'];
+let PF = {};
+function openProfile() {
+  PF = { ...H.p };
+  PF_TEXT.forEach(k => { $('#pf_' + k).value = PF[k] || ''; });
+  if (!PF.start_date) $('#pf_start_date').value = localDay();
+  const mine = String(PF.top_triggers || '').split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  PF.trig = mine.filter(t => HABIT_TRIGGERS.includes(t));
+  $('#pfTrigMore').value = mine.filter(t => !HABIT_TRIGGERS.includes(t)).join(', ');
+  $('#pfTrig').innerHTML = HABIT_TRIGGERS.map(t => `<button data-v="${esc(t)}">${esc(t)}</button>`).join('');
+  const paint = () => {
+    $$('#pfTrig button').forEach(b => b.classList.toggle('on', PF.trig.includes(b.dataset.v)));
+    $$('[data-pf]').forEach(w => w.querySelectorAll('button').forEach(b => b.classList.toggle('on', PF[w.dataset.pf] === b.dataset.v)));
+  };
+  $$('#pfTrig button').forEach(b => b.onclick = () => { const t = b.dataset.v; PF.trig = PF.trig.includes(t) ? PF.trig.filter(x => x !== t) : [...PF.trig, t]; paint(); });
+  $$('[data-pf]').forEach(w => w.querySelectorAll('button').forEach(b => b.onclick = () => { const k = w.dataset.pf; PF[k] = PF[k] === b.dataset.v ? '' : b.dataset.v; paint(); }));
+  $('#pfMsg').textContent = '';
+  paint(); openS('#pfSheet');
+}
+$('#openPf1').onclick = openProfile; $('#openPf2').onclick = openProfile;
+$('#pfSave').onclick = () => {
+  const o = {};
+  PF_TEXT.forEach(k => { o[k] = $('#pf_' + k).value.trim(); });
+  o.top_triggers = [...new Set([...PF.trig, ...$('#pfTrigMore').value.split(/[,،]/).map(s => s.trim()).filter(Boolean)])].join(', ');
+  o.maccabi_program = PF.maccabi_program || ''; o.meds_with_doctor = PF.meds_with_doctor || '';
+  if (o.start_date && o.quit_date && o.quit_date < o.start_date) { $('#pfMsg').textContent = 'יום ההפסקה צריך להיות אחרי ההתחלה'; $('#pfMsg').className = 'msg err'; return; }
+  const btn = $('#pfSave'); btn.disabled = true; btn.textContent = 'שומר…';
+  google.script.run
+    .withSuccessHandler(() => {
+      D.habits.profile = { ...D.habits.profile, ...o };
+      btn.disabled = false; btn.textContent = 'שמירה'; closeS(); toast('הפרופיל נשמר ✓');
+      if (/profile/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      renderHabits(D);
+    })
+    .withFailureHandler(e => { btn.disabled = false; btn.textContent = 'שמירה'; $('#pfMsg').textContent = 'לא נשמר: ' + e.message; $('#pfMsg').className = 'msg err'; })
+    .submitHabitProfile(o);
 };
 
 $('#home').onclick = e => { e.preventDefault(); if (window.PWA_ROUTES) location.href = PWA_ROUTES.home; else if (APP_URL) window.top.location.href = APP_URL; };

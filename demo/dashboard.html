@@ -596,7 +596,7 @@ function prepare(data) {
     steps: num(r.steps), mod: num(r.moderate_min), vig: num(r.vigorous_min),
     bed: hm2min(r.sleep_start), wake: wakeMin(r.sleep_end),
     deep: num(r.deep_min), rem: num(r.rem_min), light: num(r.light_min), awake: num(r.awake_min),
-    fitAge: num(r.fitness_age),
+    fitAge: num(r.fitness_age), vo2: num(r.vo2max), vo2Bike: num(r.vo2max_cycling), // VO2max: Garmin, only on days it was re-estimated
   })).filter(r => r.date).sort((a, b) => a.date - b.date);
   PROFILE = readProfile(data.profile || []);
 }
@@ -1042,7 +1042,10 @@ function habitStats(h, now = new Date()) {
     const pre = dr.filter(r => r.k < quit && r.k >= addDaysK(quit, -14)), post = dr.filter(r => r.k >= quit && r.k <= today);
     const post7 = post.filter(r => r.k > addDaysK(today, -7));
     const row = (key, label, unit, better, b, a, dig = 0) => ({ key, label, unit, better, before: b.v, after: a.v, nB: b.n, nA: a.n, dig });
-    const vo = (h.benchmarks || []).map(r => ({ k: isoK(r.date), v: num(r.vo2max) })).filter(r => r.k && ok(r.v)).sort((a, b) => a.k < b.k ? -1 : 1);
+    // VO2max: Garmin's estimate (running, else cycling) and any fitness test, the latest before vs the latest since
+    const vo = (h.benchmarks || []).map(r => ({ k: isoK(r.date), v: num(r.vo2max) || num(r.vo2max_cycling) }))
+      .concat((h.daily || []).map(r => ({ k: isoK(r.date), v: num(r.vo2max) || num(r.vo2max_cycling) })))
+      .filter(r => r.k && ok(r.v) && r.v > 0).sort((a, b) => a.k < b.k ? -1 : 1);
     const voB = vo.filter(r => r.k < quit).slice(-1)[0], voA = vo.filter(r => r.k >= quit).slice(-1)[0];
     const wt = (h.body || []).map(r => ({ k: isoK(r.date), v: num(r.weight_kg) })).filter(r => r.k && ok(r.v) && r.v > 0);
     const wtLast = wt.filter(r => r.k < quit).sort((x, y) => x.k < y.k ? -1 : 1).slice(-1)[0]; // no weigh-in in the 30 days before: the last one before
@@ -1543,7 +1546,9 @@ function renderTrends() {
 /* ---------- biological age ---------- */
 function renderAge() {
   const { age, sex } = PROFILE, cards = [];
-  const bm = (D.benchmarks || []).map(r => ({ d: parseD(r.date), run: num(r.vo2max), bike: num(r.vo2max_cycling) })).filter(r => r.d && (ok(r.run) || ok(r.bike))).sort((a, b) => a.d - b.d);
+  const bm = (D.benchmarks || []).map(r => ({ d: parseD(r.date), run: num(r.vo2max), bike: num(r.vo2max_cycling) }))
+    .concat(daily.map(r => ({ d: r.date, run: r.vo2, bike: r.vo2Bike, garmin: true }))) // Garmin's estimate, when it has one
+    .filter(r => r.d && (ok(r.run) || ok(r.bike))).sort((a, b) => a.d - b.d);
   const lastB = bm[bm.length - 1], vo2 = lastB ? (ok(lastB.run) ? lastB.run : lastB.bike) : NaN;
   if (ok(vo2) && sex) {
     const va = vo2Age(vo2, sex); let body = '';
@@ -1556,7 +1561,7 @@ function renderAge() {
         <div class="expl">בקצב ירידה טיפוסי של כ-10% לעשור, בגיל 80 תגיע לכ-<b>${Math.round(at80)}</b>. החציון ל${sex === 'm' ? 'גברים' : 'נשים'} בני 70–79 הוא ${need80}, וזה בערך מה שעצמאות מלאה דורשת (מדרגות, טיול, הרמת נכד).</div>`;
     }
     cards.push(`<div class="card rv"><div class="kicker">VO2max · כושר לב-ריאה ${info('vo2')}</div><div class="big"><span data-count="${vo2}">${vo2}</span><small> ml/kg/min</small></div>
-      <span class="chip good">גיל VO2max: ${va.txt}</span>${body}<div class="src">נורמות: FRIEND Registry. אצל Mandsager (JAMA 2018, 122 אלף נבדקים) הסיכון לתמותה ירד עם כל עלייה בכושר, בלי תקרה.</div></div>`);
+      <span class="chip good">גיל VO2max: ${va.txt}</span>${body}<div class="src">${lastB.garmin ? `מקור: הערכת Garmin מ-${fmtD(lastB.d)}. ` : `מקור: מבחן כושר מ-${fmtD(lastB.d)}. `}נורמות: FRIEND Registry. אצל Mandsager (JAMA 2018, 122 אלף נבדקים) הסיכון לתמותה ירד עם כל עלייה בכושר, בלי תקרה.</div></div>`);
   }
   const x = {}, missing = [];
   PHENO_INPUTS.forEach(([k, name, re]) => { const r = latestLab(re); if (r) x[k] = r.v; else missing.push(name); });
