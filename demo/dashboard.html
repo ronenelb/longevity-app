@@ -130,6 +130,7 @@
   .tile { transition:transform .15s; } .tile .val { font-size:26px; }
   .card { box-shadow:0 1px 2px #0000000a; }
   .labgroup, #bench { overflow-x:auto; }
+  .a80 { margin-bottom:10px; border-inline-start:6px solid #7a5cc7; } .a80 .a80t { font-size:17px; font-weight:700; line-height:1.5; }
   /* trainees */
   .tr-h { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; } .tr-h b { font-size:16px; }
   .alerts { margin:0 0 10px; padding:0; list-style:none; } .alerts li { font-size:13px; padding:6px 10px; border-radius:8px; background:var(--crit-bg); margin-bottom:4px; }
@@ -164,6 +165,7 @@
     </nav>
 
     <section id="s-today">
+      <div class="card a80" id="a80" style="display:none"></div>
       <div class="card hero" id="hero"></div>
       <div class="sec"><h2>הלילה מול ה-Baseline שלך</h2><span>הערך האחרון מול 60 הימים שלפני השבוע האחרון</span></div>
       <div class="grid g6" id="tiles"></div>
@@ -471,7 +473,7 @@ function render(data) {
   $('#back').onclick = e => { e.preventDefault(); if (window.PWA_ROUTES) location.href = PWA_ROUTES.home; else if (data.appUrl) window.top.location.href = data.appUrl; };
 
   if (!daily.length) { $('#hero').innerHTML = '<div class="empty">עוד אין נתונים מגרמין.</div>'; return; }
-  [renderReadiness, renderTiles, renderWeek, renderAge, renderTraining, renderSleep, renderFood, renderWhy, renderTrends, renderBody, renderBench, renderLabs]
+  [renderAge80, renderReadiness, renderTiles, renderWeek, renderAge, renderTraining, renderSleep, renderFood, renderWhy, renderTrends, renderBody, renderBench, renderLabs]
     .forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
   $$('#range button').forEach(b => b.onclick = () => { $$('#range button').forEach(x => x.classList.toggle('on', x === b)); range = +b.dataset.d; renderTrends(); });
   wireNav();
@@ -568,6 +570,13 @@ function coachStats(c, now = new Date()) {
   const wByWeek = {};
   (c.body || []).forEach(r => { const w = num(r.weight_kg); if (!ok(w) || w <= 0) return; const k = localDay(sundayOf(parseD(r.date))); (wByWeek[k] = wByWeek[k] || []).push(w); });
   const weights = Object.keys(wByWeek).sort().slice(-6).map(k => ({ week: k, avg: r1(mean(wByWeek[k])) }));
+  // steps vs plan.steps_goal (Garmin), exercise snacks vs plan.snacks_goal (check-in; "3+" counts as 3)
+  const stepsGoal = num(plan.steps_goal), snacksGoal = num(plan.snacks_goal);
+  const stepsBy = {}; (c.daily || []).forEach(r => { const v = num(r.steps); if (ok(v)) stepsBy[String(r.date).slice(0, 10)] = v; });
+  const overGoal = keys => keys.filter(k => ok(stepsBy[k]) && stepsBy[k] >= stepsGoal).length;
+  const weekSoFar = week.filter(d => !d.future).map(d => d.k);
+  const snacksOf = k => { const r = at(k).ci; return r ? num(r.exercise_snacks) : NaN; };
+  const snacks7 = last(7).map(snacksOf).filter(ok);
   const alerts = [];
   if (missRun >= 2) alerts.push(`${missRun} ימים ברצף בלי תנועה`);
   if (ok(confDrop) && confDrop <= -2) alerts.push(`הביטחון ירד ב-${-confDrop} (${conf[conf.length - 2].v}→${conf[conf.length - 1].v})`);
@@ -579,6 +588,12 @@ function coachStats(c, now = new Date()) {
     energy: { avg: mean(e30), n: e30.length }, mood: { avg: mean(m30), n: m30.length },
     daysSinceCi, lastCi, weekly, conf, thisWeekly: weekly.find(w => String(w.week_start).slice(0, 10) === ws) || null,
     steps7, sleep7, weights, alerts,
+    stepsGoal, stepsDaysWeek: ok(stepsGoal) ? overGoal(weekSoFar) : NaN, stepsDays7: ok(stepsGoal) ? overGoal(last(7)) : NaN,
+    // today is still open: it joins the count (and the denominator) only once the goal is reached
+    stepsDaysWeekOf: weekSoFar.filter(k => k !== today || (ok(stepsBy[k]) && stepsBy[k] >= stepsGoal)).length,
+    stepsDays7Of: last(7).filter(k => k !== today || (ok(stepsBy[k]) && stepsBy[k] >= stepsGoal)).length,
+    snacksGoal, snacksToday: snacksOf(today), snacksAvg7: mean(snacks7), snacksN7: snacks7.length,
+    age80: String(plan.age80_goal || '').trim(),
   };
 }
 
@@ -655,6 +670,22 @@ function dedupeActivities(list) {
   });
   return out;
 }
+/* personal targets from the profile tab (field | value), with the guideline defaults */
+const stepsGoal = () => { // profile.steps_goal, else a trainee's plan.steps_goal, else the 8,000 guideline
+  for (const v of [num(PROFILE.raw && PROFILE.raw.steps_goal), num(D && D.coach && D.coach.plan && D.coach.plan.steps_goal)]) if (ok(v) && v > 0) return v;
+  return 8000;
+};
+const bedTarget = () => hm2min(PROFILE.raw && PROFILE.raw.bedtime_target); // NaN when not set
+
+/* the "age 80" goal: what I want to still be doing at 80, shown at the top when profile.age80_goal is filled */
+function renderAge80() {
+  const el = $('#a80'); if (!el) return;
+  const g = String((PROFILE.raw && PROFILE.raw.age80_goal) || '').trim();
+  el.style.display = g ? '' : 'none';
+  el.innerHTML = g ? `<div class="kicker">המטרה שלי לגיל 80</div><div class="a80t"></div>` : '';
+  if (g) el.querySelector('.a80t').textContent = g;
+}
+
 function renderWeek() {
   const lastDate = daily[daily.length - 1].date;
   const from = new Date(lastDate); from.setDate(from.getDate() - 6);
@@ -671,7 +702,7 @@ function renderWeek() {
     w('דקות מאמץ', Math.round(intensity), 'דק\'', intensity / 150 * 100, 'יעד 150 (עצים נספר כפול)'),
     w('אימוני כוח', strength, 'אימונים', strength / 2 * 100, 'יעד 2 בשבוע'),
     w('אימוני סיבולת', cardio, 'אימונים', cardio / 3 * 100, 'ריצה, רכיבה, שחייה, HIIT'),
-    w('צעדים (ממוצע)', ok(steps) ? Math.round(steps).toLocaleString('he-IL') : '–', '', steps / 8000 * 100, 'יעד 8,000 ביום'),
+    w('צעדים (ממוצע)', ok(steps) ? Math.round(steps).toLocaleString('he-IL') : '–', '', steps / stepsGoal() * 100, `יעד ${stepsGoal().toLocaleString('he-IL')} ביום`),
     w('שינה (ממוצע)', ok(sleepAvg) ? r1(sleepAvg) : '–', 'שעות', sleepAvg / 7 * 100, 'יעד 7 שעות ומעלה'),
     w('סדירות הירדמות', ok(bedSd) ? '±' + Math.round(bedSd) : '–', 'דק\'', ok(bedSd) ? Math.max(0, 100 - Math.max(0, bedSd - 30) * 2) : 0, 'יעד: עד ±30 דק\''),
   ].join('');
@@ -680,11 +711,12 @@ function renderWeek() {
 /* ---------- trend charts ---------- */
 const CW = () => (window.innerWidth < 600 ? 330 : 480);
 function rolling(arr, n) { return arr.map((_, i) => { const s = arr.slice(Math.max(0, i - n + 1), i + 1).filter(ok); return s.length >= Math.min(3, n) ? mean(s) : NaN; }); }
-function lineChart({ id, title, sub, data, series, band, unit, digits = 0, fmt }) {
+function lineChart({ id, title, sub, data, series, band, goal, unit, digits = 0, fmt }) {
   const W = CW(), H = 170, P = { l: 38, r: 34, t: 8, b: 20 };
   const all = series.flatMap(s => data.map(d => d[s.key])).filter(ok);
   if (all.length < 2) return `<div class="card"><div class="chart-head"><b>${title}</b><span>${sub}</span></div><div class="empty">אין מספיק נתונים בטווח הזה.</div></div>`;
   if (band) all.push(band[0], band[1]);
+  if (goal && ok(goal.v)) all.push(goal.v);
   let mn = Math.min(...all), mx = Math.max(...all); const pad = (mx - mn) * 0.12 || 1; mn -= pad; mx += pad;
   const x = i => P.l + i / Math.max(1, data.length - 1) * (W - P.l - P.r);
   const y = v => P.t + (1 - (v - mn) / (mx - mn)) * (H - P.t - P.b);
@@ -692,6 +724,7 @@ function lineChart({ id, title, sub, data, series, band, unit, digits = 0, fmt }
   let g = [mn + pad, (mn + mx) / 2, mx - pad].map(t => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${P.l - 6}" y="${y(t) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${f(t)}</text>`).join('');
   [0, Math.floor((data.length - 1) / 2), data.length - 1].forEach(i => { g += `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" font-size="10" fill="var(--muted)">${fmtD(data[i].date)}</text>`; });
   if (band) g += `<rect x="${P.l}" width="${W - P.l - P.r}" y="${y(band[1])}" height="${Math.max(0, y(band[0]) - y(band[1]))}" fill="var(--band)"/><text x="${W - P.r - 4}" y="${y(band[1]) + 11}" text-anchor="end" font-size="10" fill="var(--muted)">הטווח הרגיל שלך</text>`;
+  if (goal && ok(goal.v)) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(goal.v)}" y2="${y(goal.v)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${P.l + 4}" y="${y(goal.v) - 4}" font-size="10" fill="var(--good)">${goal.label}</text>`;
   series.forEach(s => {
     const pts = data.map((d, i) => ok(d[s.key]) ? [x(i), y(d[s.key])] : null);
     let path = '', pen = false;
@@ -737,7 +770,8 @@ function renderTrends() {
       series: [{ key: 'hrv', name: 'לילה', color: 'var(--soft)', dots: true, label: false }, { key: 'hrv7', name: 'ממוצע 7 ימים', color: 'var(--series-1)', width: 2.5 }] }),
     lineChart({ id: 'c_rhr', title: 'דופק במנוחה', sub: 'bpm · נמוך = טוב', data, band: band(rb), unit: 'bpm', series: [{ key: 'rhr', color: 'var(--series-1)' }] }),
     lineChart({ id: 'c_sleep', title: 'משך שינה', sub: 'שעות', data, unit: 'שעות', digits: 1, series: [{ key: 'sleepH', color: 'var(--series-1)' }] }),
-    lineChart({ id: 'c_bed', title: 'שעת הירדמות', sub: 'נמוך בגרף = מוקדם יותר', data, unit: '', fmt: min2hm, series: [{ key: 'bed', color: 'var(--series-1)' }] }),
+    lineChart({ id: 'c_bed', title: 'שעת הירדמות', sub: 'נמוך בגרף = מוקדם יותר', data, unit: '', fmt: min2hm, series: [{ key: 'bed', color: 'var(--series-1)' }],
+      goal: ok(bedTarget()) ? { v: bedTarget(), label: 'יעד ' + min2hm(bedTarget()) } : null }),
     lineChart({ id: 'c_weight', title: 'משקל', sub: 'ק"ג · משקל Garmin', data: weights, unit: 'ק"ג', digits: 1, series: [{ key: 'weight', color: 'var(--series-1)' }] }),
     bp.length >= 2
       ? lineChart({ id: 'c_bp', title: 'לחץ דם', sub: 'mmHg', data: bp, unit: 'mmHg', series: [{ key: 'sys', name: 'סיסטולי', color: 'var(--series-1)' }, { key: 'dia', name: 'דיאסטולי', color: 'var(--series-2)' }] })
@@ -1214,6 +1248,8 @@ function renderTrainees(list) {
         <div><span>דקות פעילות · 7 ימים</span><b>${Math.round(S.minutes7)}</b></div>
         <div><span>אנרגיה אחרי תנועה</span><b>${delta(S.energy)}</b></div>
         <div><span>מצב רוח אחרי תנועה</span><b>${delta(S.mood)}</b></div>
+        <div><span>ימים מעל יעד הצעדים · 7 ימים</span><b>${ok(S.stepsDays7) ? S.stepsDays7 : '–'}</b><small>${ok(S.stepsGoal) ? ` / ${S.stepsDays7Of} · יעד ${Math.round(S.stepsGoal / 100) / 10}K` : ' · אין יעד'}</small></div>
+        <div><span>חטיפי תנועה ביום · 7 ימים</span><b>${S.snacksN7 ? r1(S.snacksAvg7) : '–'}</b><small>${ok(S.snacksGoal) ? ' / ' + S.snacksGoal : ''}</small></div>
         <div><span>צעדים · שינה (7 ימים)</span><b>${ok(S.steps7) ? Math.round(S.steps7 / 100) / 10 + 'K' : '–'}</b><small> · ${ok(S.sleep7) ? r1(S.sleep7) + ' ש\'' : '–'}</small></div>
       </div>
       <div class="tr-strip">${S.strip.map(d => `<i class="${d.moved ? 'on' : ''}" title="${d.k}"></i>`).join('')}</div>
