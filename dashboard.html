@@ -1464,6 +1464,11 @@ function renderTrends() {
   const hb = windows('hrv'), rb = windows('rhr'), band = w => ok(w.bsd) ? [w.bm - w.bsd, w.bm + w.bsd] : null, cutoff = data[0].date;
   const body = (D.body || []).map(b => ({ date: parseD(b.date), weight: num(b.weight_kg), sys: num(b.bp_systolic), dia: num(b.bp_diastolic) })).filter(b => b.date && b.date >= cutoff).sort((a, b) => a.date - b.date);
   const weights = body.filter(b => ok(b.weight)), bp = body.filter(b => ok(b.sys));
+  // VO2max: Garmin re-estimates it only now and then, so each day carries the latest estimate so far (fitness tests count on their day)
+  const tests = {}; (D.benchmarks || []).forEach(r => { const t = parseD(r.date), v = num(r.vo2max) || num(r.vo2max_cycling); if (t && ok(v)) tests[t.toDateString()] = v; });
+  const vKey = daily.some(d => ok(d.vo2)) ? 'vo2' : 'vo2Bike'; // one sport only (running, else cycling), so the line doesn't jump between them
+  let lastVo2 = NaN; const vo2All = daily.map(d => { const v = ok(tests[d.date.toDateString()]) ? tests[d.date.toDateString()] : d[vKey]; if (ok(v)) lastVo2 = v; return { date: d.date, vo2: lastVo2 }; });
+  const vo2 = vo2All.slice(-range), vo2n = vo2.filter(d => ok(d.vo2)).length;
   const card = (id, title, sub, opts, lg = '') => `<div class="card rv"><div class="chead"><b>${title}</b><span>${sub}</span></div>${opts.data.length >= 2 ? chartBox(id, 190, lineDraw(opts), title.replace(/<[^>]+>/g, '').replace('?', '').trim()) : '<div class="empty">אין מספיק נתונים בטווח הזה.</div>'}${lg}</div>`;
   $('#trends').innerHTML = [
     card('t_hrv', `HRV לילה ${info('hrv')}`, 'ms · גבוה = טוב', { data, band: band(hb), unit: 'ms', series: [{ key: 'hrv', name: 'לילה', color: 'var(--soft)', dots: range <= 90, label: false }, { key: 'hrv7', name: 'ממוצע 7 ימים', color: 'var(--series)', width: 2.6 }] },
@@ -1471,6 +1476,7 @@ function renderTrends() {
     card('t_rhr', `דופק במנוחה ${info('rhr')}`, 'bpm · נמוך = טוב', { data, band: band(rb), unit: 'bpm', series: [{ key: 'rhr', color: 'var(--series)' }] }),
     card('t_sleep', 'משך שינה', 'שעות', { data, unit: 'שעות', digits: 1, goal: { v: 7, label: 'יעד 7' }, series: [{ key: 'sleepH', color: 'var(--s-deep)' }] }),
     card('t_bed', 'שעת הירדמות', 'נמוך בגרף = מוקדם יותר', { data, fmt: min2hm, series: [{ key: 'bed', color: 'var(--s-rem)' }], goal: ok(bedTarget()) ? { v: bedTarget(), label: 'יעד ' + min2hm(bedTarget()) } : null }),
+    card('t_vo2', `VO2max ${info('vo2')}`, 'ml/kg/min · גבוה = טוב · ההערכה האחרונה של Garmin', { data: vo2n >= 2 ? vo2 : [], unit: '', digits: 1, series: [{ key: 'vo2', color: 'var(--good)', width: 2.6 }] }),
     card('t_weight', 'משקל', 'ק"ג', { data: weights, unit: 'ק"ג', digits: 1, series: [{ key: 'weight', color: 'var(--c-str)' }] }),
     bp.length >= 2 ? card('t_bp', 'לחץ דם', 'mmHg', { data: bp, unit: 'mmHg', series: [{ key: 'sys', name: 'סיסטולי', color: 'var(--crit)' }, { key: 'dia', name: 'דיאסטולי', color: 'var(--series)' }] }, legend([{ name: 'סיסטולי', color: 'var(--crit)' }, { name: 'דיאסטולי', color: 'var(--series)' }]))
       : `<div class="card rv"><div class="chead"><b>לחץ דם</b><span>mmHg</span></div><div class="empty">עוד אין מדידות. אפשר לרשום בלשונית "גוף ולחץ דם" באפליקציה, פעם בשבוע בבוקר.</div></div>`,
