@@ -251,6 +251,7 @@ html{scroll-padding-top:64px}
 <script>
 /* Pilot demo: a fictional user with mock data (tools/demo_data.js). No server, no key, nothing is saved. */
 window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './', coach: './', habits: './' };
+window.GOAL_LONG_WHEN = 'שנים קדימה'; // the demo opens without the age-80 framing
 /* Mock data for the pilot demo (longevity-app/demo/). A fictional user, built fresh on every load so the dates end today.
    Seeded, so everyone sees the same story. Built-in cause and effect, so the n-of-1 insights have something to find:
    alcohol, late dinners and hard workouts lower the next night's HRV; bedtime after midnight and late caffeine lower the sleep score. */
@@ -377,10 +378,9 @@ function makeDemoData() {
       lab('LDL', 96, 'mg/dL', '<100'), lab('HDL', 71, 'mg/dL', '>50'), lab('Triglycerides', 74, 'mg/dL', '<150'), lab('Ferritin', 58, 'ng/mL', '15-150'),
     ],
     profile: [{ field: 'sex', value: 'female', updated: '' }, { field: 'birth_year', value: String(now.getFullYear() - 45), updated: '' }, { field: 'height_cm', value: '168', updated: '' },
-      { field: 'goal_short', value: 'ציון שינה מעל 80 בממוצע · 4 אימונים בשבוע · חלבון בכל ארוחה', updated: '' },
-      { field: 'goal_short_track', value: 'sleep_score 80, workouts 4, protein, steps 8000', updated: '' },
-      { field: 'goal_medium', value: 'לרוץ 10 ק"מ ברצף עד הקיץ ולהעלות VO2max ל-40', updated: '' },
-      { field: 'goal_long', value: 'בגיל 80: לעלות 3 קומות בלי לעצור, לסחוב את הנכדים ולטייל בהרים', updated: '' }],
+      { field: 'goal_short', value: 'לישון טוב ו-4 אימונים בשבוע', updated: '' },
+      { field: 'goal_short_track', value: 'sleep_score 80, workouts 4', updated: '' },
+      { field: 'goal_medium', value: 'לרוץ 10 ק"מ עד הקיץ', updated: '' }],
     generated: ds(now) + ' ' + hm(nowMin), appUrl: '',
   };
 }
@@ -684,7 +684,7 @@ function goalTiers(profileRaw, plan) {
   return [
     { k: 'short', name: 'טווח קצר', when: 'השבוע–החודש', text: v(P.goal_short) || v(L.goal_short) },
     { k: 'medium', name: 'טווח בינוני', when: '3–12 חודשים', text: v(P.goal_medium) || v(L.goal_medium) },
-    { k: 'long', name: 'טווח ארוך', when: 'גיל 80', text: v(P.goal_long) || v(P.age80_goal) || v(L.goal_long) || v(L.age80_goal) },
+    { k: 'long', name: 'טווח ארוך', when: window.GOAL_LONG_WHEN || 'גיל 80', text: v(P.goal_long) || v(P.age80_goal) || v(L.goal_long) || v(L.age80_goal) },
   ];
 }
 /* live status of measurable short-term goals. spec = the profile's goal_short_track, comma separated:

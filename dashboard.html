@@ -704,7 +704,7 @@ function goalTiers(profileRaw, plan) {
   return [
     { k: 'short', name: 'טווח קצר', when: 'השבוע–החודש', text: v(P.goal_short) || v(L.goal_short) },
     { k: 'medium', name: 'טווח בינוני', when: '3–12 חודשים', text: v(P.goal_medium) || v(L.goal_medium) },
-    { k: 'long', name: 'טווח ארוך', when: 'גיל 80', text: v(P.goal_long) || v(P.age80_goal) || v(L.goal_long) || v(L.age80_goal) },
+    { k: 'long', name: 'טווח ארוך', when: window.GOAL_LONG_WHEN || 'גיל 80', text: v(P.goal_long) || v(P.age80_goal) || v(L.goal_long) || v(L.age80_goal) },
   ];
 }
 /* live status of measurable short-term goals. spec = the profile's goal_short_track, comma separated:
