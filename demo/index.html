@@ -438,6 +438,8 @@ function makeDemoTrainees(D) {
     b.className = 'demo-ribbon';
     b.textContent = 'גרסת הדמו · משתמשת בדיונית · כל הנתונים מדומים';
     document.body.prepend(b);
+    const tr = document.querySelector('#s-trainees .sec .s');
+    if (tr) tr.textContent = 'דוגמה: מתאמן בדיוני, כל הנתונים מדומים. בגרסה האמיתית הנתונים נקראים מהגיליון הפרטי של כל מתאמן';
   });
 })();
 </script>
