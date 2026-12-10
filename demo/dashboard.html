@@ -329,7 +329,7 @@ details.why[open] summary::after{transform:rotate(180deg)}
 
     <section id="s-trends">
       <div class="sec"><h2>מגמות</h2><span class="s">פס צבוע = הטווח הרגיל שלך</span>
-        <div class="seg" id="range" role="group" aria-label="טווח"><button type="button" data-d="30" class="on" aria-pressed="true">30 יום</button><button type="button" data-d="90" aria-pressed="false">90 יום</button></div></div>
+        <div class="seg" id="range" role="group" aria-label="טווח"><button type="button" data-d="30" class="on" aria-pressed="true">30 יום</button><button type="button" data-d="90" aria-pressed="false">90 יום</button><button type="button" data-d="365" aria-pressed="false">שנה</button></div></div>
       <div class="grid g2" id="trends"></div>
     </section>
 
@@ -534,7 +534,7 @@ function makeDemoData() {
 .demo-ribbon { position: sticky; top: 0; z-index: 50; text-align: center; font: 600 12px system-ui, sans-serif; letter-spacing: .02em;
   color: #0b0f14; background: linear-gradient(90deg, #f7b267, #3ddc97); padding: calc(5px + env(safe-area-inset-top)) 10px 5px; direction: rtl; }
 /* trimmed report for the pilot */
-#nLog, #nSheet, #s-age, #s-trends, #bench, #s-trainees, #nav a[href="#s-age"], #nav a[href="#s-trends"], #nav a[href="#s-trainees"], #s-labs, #nav a[href="#s-labs"] { display: none !important; }
+#nLog, #nSheet, #s-age, #bench, #s-trainees, #nav a[href="#s-age"], #nav a[href="#s-trainees"], #s-labs, #nav a[href="#s-labs"], #s-trends, #nav a[href="#s-trends"] { display: none !important; }
 </style>
 <script>
 /* Shared logic: data prep and metrics. Included by Dashboard.html, Home.html, Coach.html and Habits.html; the Dashboard's drawing code lives in Dashboard.html. */
@@ -1531,7 +1531,7 @@ function renderTrends() {
   const weights = body.filter(b => ok(b.weight)), bp = body.filter(b => ok(b.sys));
   const card = (id, title, sub, opts, lg = '') => `<div class="card rv"><div class="chead"><b>${title}</b><span>${sub}</span></div>${opts.data.length >= 2 ? chartBox(id, 190, lineDraw(opts), title.replace(/<[^>]+>/g, '').replace('?', '').trim()) : '<div class="empty">אין מספיק נתונים בטווח הזה.</div>'}${lg}</div>`;
   $('#trends').innerHTML = [
-    card('t_hrv', `HRV לילה ${info('hrv')}`, 'ms · גבוה = טוב', { data, band: band(hb), unit: 'ms', series: [{ key: 'hrv', name: 'לילה', color: 'var(--soft)', dots: true, label: false }, { key: 'hrv7', name: 'ממוצע 7 ימים', color: 'var(--series)', width: 2.6 }] },
+    card('t_hrv', `HRV לילה ${info('hrv')}`, 'ms · גבוה = טוב', { data, band: band(hb), unit: 'ms', series: [{ key: 'hrv', name: 'לילה', color: 'var(--soft)', dots: range <= 90, label: false }, { key: 'hrv7', name: 'ממוצע 7 ימים', color: 'var(--series)', width: 2.6 }] },
       legend([{ name: 'לילה בודד', color: 'var(--soft)' }, { name: 'ממוצע 7 ימים', color: 'var(--series)' }, { name: 'הטווח הרגיל', color: 'var(--band)' }])),
     card('t_rhr', `דופק במנוחה ${info('rhr')}`, 'bpm · נמוך = טוב', { data, band: band(rb), unit: 'bpm', series: [{ key: 'rhr', color: 'var(--series)' }] }),
     card('t_sleep', 'משך שינה', 'שעות', { data, unit: 'שעות', digits: 1, goal: { v: 7, label: 'יעד 7' }, series: [{ key: 'sleepH', color: 'var(--s-deep)' }] }),
