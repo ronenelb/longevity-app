@@ -374,7 +374,11 @@ function makeDemoData() {
       lab('Alkaline Phosphatase', 74, 'U/L', '35-105'), lab('WBC', 6.4, '10^3/uL', '4-10.5'), lab('HbA1c', 5.2, '%', '<5.7'),
       lab('LDL', 96, 'mg/dL', '<100'), lab('HDL', 71, 'mg/dL', '>50'), lab('Triglycerides', 74, 'mg/dL', '<150'), lab('Ferritin', 58, 'ng/mL', '15-150'),
     ],
-    profile: [{ field: 'sex', value: 'female', updated: '' }, { field: 'birth_year', value: String(now.getFullYear() - 45), updated: '' }, { field: 'height_cm', value: '168', updated: '' }],
+    profile: [{ field: 'sex', value: 'female', updated: '' }, { field: 'birth_year', value: String(now.getFullYear() - 45), updated: '' }, { field: 'height_cm', value: '168', updated: '' },
+      { field: 'goal_short', value: 'ציון שינה מעל 80 בממוצע · 4 אימונים בשבוע · חלבון בכל ארוחה', updated: '' },
+      { field: 'goal_short_track', value: 'sleep_score 80, workouts 4, protein, steps 8000', updated: '' },
+      { field: 'goal_medium', value: 'לרוץ 10 ק"מ ברצף עד הקיץ ולהעלות VO2max ל-40', updated: '' },
+      { field: 'goal_long', value: 'בגיל 80: לעלות 3 קומות בלי לעצור, לסחוב את הנכדים ולטייל בהרים', updated: '' }],
     generated: ds(now) + ' ' + hm(nowMin), appUrl: '',
   };
 }
