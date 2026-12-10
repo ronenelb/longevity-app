@@ -1771,6 +1771,12 @@ function habitCard(t) {
       <div><div class="kicker">סיגריות ודחפים לפי יום</div>${chart}</div>
       <div><div class="kicker">טריגרים · שבוע המיפוי</div>${trig}</div>
     </div>
+    <div class="kicker" style="margin-top:16px">הפרופיל שהוא מילא</div>${(() => {
+      const p = H.p, v = x => x ? esc(x) : '<span style="color:var(--muted)">לא מולא</span>';
+      const rows = [['התחלה', H.start ? d(H.start) : ''], ['יום ההפסקה', H.quit ? d(H.quit) : ''], ['סיגריות ביום · שנות עישון', [p.baseline_cigs_per_day, p.years_smoking].some(Boolean) ? `${p.baseline_cigs_per_day || '?'} · ${p.years_smoking || '?'} שנים` : ''],
+        ['הלמה', p.why], ['טריגרים', p.top_triggers], ...[1, 2, 3].map(i => ['אם-אז ' + i, p['if_then_' + i]]).filter((x, i) => x[1] || i === 0)];
+      return `<table class="hba">${rows.map(([l, x]) => `<tr><td style="width:34%;color:var(--ink2)">${l}</td><td style="text-align:start">${v(x)}</td></tr>`).join('')}</table>`;
+    })()}
     <div class="kicker" style="margin-top:16px">מדדי בריאות · לפני מול אחרי</div>${board}
     ${notes.length ? `<div class="src">יומן מאמן: ${notes.map(x => `${esc(x.date)} · ${esc(String(x.text).slice(0, 80))}`).join(' | ')}</div>` : ''}
     ${links}
