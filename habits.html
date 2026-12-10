@@ -142,7 +142,7 @@ html{scroll-padding-top:64px}
   </header>
   <div id="loading">טוען…</div>
   <div id="app" style="display:none">
-    <div class="card cta" id="cta" style="display:none"><b>📝 קודם כל: הפרופיל שלך</b><p>2–3 דקות: מתי מתחילים, למה זה חשוב לך, מה מפעיל את הרצון לעשן, ותוכניות האם-אז.</p><button class="primary" style="margin:0" id="openPf1">למילוי הפרופיל</button></div>
+    <div class="card cta" id="cta" style="display:none"><b id="ctaT"></b><p id="ctaP"></p><button class="primary" style="margin:0" id="openPf1"></button></div>
     <div class="card hero" id="hero"></div>
     <button class="primary" id="openCi">צ'ק-אין · 10 שניות</button>
     <div class="card rem" id="plan"></div>
@@ -886,8 +886,15 @@ function renderHabits(data) {
   $('#app').style.display = '';
   H = habitStats(habitInput());
   [hHero, hPlan, hBody, hXp, hAhead].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
-  const filled = ['start_date', 'why', 'if_then_1', 'top_triggers'].filter(k => H.p[k]).length;
-  $('#cta').style.display = filled < 2 ? '' : 'none';
+  // the profile reminder stays until the "why" and at least one if-then plan are filled in
+  const started = ['start_date', 'top_triggers', 'baseline_cigs_per_day'].some(k => H.p[k]);
+  const missing = [!H.p.why && 'למה זה חשוב לך', !H.ifThens.length && 'תוכנית אם-אז אחת לפחות'].filter(Boolean);
+  $('#cta').style.display = missing.length ? '' : 'none';
+  $('#ctaT').textContent = started ? '📝 נשאר להשלים בפרופיל' : '📝 קודם כל: הפרופיל שלך';
+  $('#ctaP').textContent = started ? `חסר: ${missing.join(' ו')}. אלה החלקים שהכי עוזרים ברגע של דחף. דקה אחת.`
+    : '2–3 דקות: מתי מתחילים, למה זה חשוב לך, מה מפעיל את הרצון לעשן, ותוכניות האם-אז.';
+  $('#openPf1').textContent = started ? 'להשלמה' : 'למילוי הפרופיל';
+  $('#openPf1').dataset.jump = started ? (H.p.why ? 'pf_if_then_1' : 'pf_why') : '';
   $('#openCi').textContent = H.todayLog ? '✓ הצ\'ק-אין של היום · עריכה' : 'צ\'ק-אין · 10 שניות';
   if (sessionStorage.getItem('habits_open')) { sessionStorage.removeItem('habits_open'); openCheckin(); }
   else if (/profile/.test(location.hash) && !window.__pfShown) { window.__pfShown = true; openProfile(); }
@@ -1034,7 +1041,12 @@ function openProfile() {
   $('#pfMsg').textContent = '';
   paint(); openS('#pfSheet');
 }
-$('#openPf1').onclick = openProfile; $('#openPf2').onclick = openProfile;
+$('#openPf1').onclick = () => { // straight to the first missing field
+  openProfile();
+  const id = $('#openPf1').dataset.jump;
+  if (id) setTimeout(() => { const el = $('#' + id); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); }, 320);
+};
+$('#openPf2').onclick = openProfile;
 $('#pfSave').onclick = () => {
   const o = {};
   PF_TEXT.forEach(k => { o[k] = $('#pf_' + k).value.trim(); });
