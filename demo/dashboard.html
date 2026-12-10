@@ -1602,6 +1602,16 @@ function renderLabs() {
 }
 
 /* ---------- trainees (owner only): live from each trainee's own sheet ---------- */
+/* a trainee's live goal rows: goalTrack reads the prepared globals, so run it on their data and put yours back */
+function traineeTrack(t) {
+  const mine = D;
+  try {
+    prepare({ daily: t.daily || [], activities: t.activities || [], body: t.body || [], meals: t.meals || [], profile: t.profile || [] });
+    return goalTrack(PROFILE.raw.goal_short_track || (t.plan || {}).goal_short_track);
+  } catch (e) { console.error('traineeTrack', e); return []; }
+  finally { prepare(mine); }
+}
+
 function renderTrainees(list) {
   if (!Array.isArray(list) || !list.length) return;
   $('#s-trainees').hidden = false; $('#navTr').hidden = false;
@@ -1616,7 +1626,7 @@ function renderTrainees(list) {
     return `<div class="card rv tr">
       <div class="chead"><b style="font-size:17px">${esc(t.name)}</b><span>${S.lastCi ? 'צ\'ק-אין אחרון ' + fmtD(parseD(S.lastCi)) : 'אין צ\'ק-אין'}</span></div>
       <div class="pills" style="margin:0 0 4px">${S.alerts.length ? S.alerts.map(a => `<span class="chip crit">🔴 ${esc(a)}</span>`).join('') : '<span class="chip good">✓ אין סימני נשירה</span>'}</div>
-      ${(g3 => g3 ? `<div class="kicker" style="margin-top:10px">המטרות</div>${g3}` : '')(goalsHTML(goalTiers(readProfile(t.profile || []).raw, t.plan), 'לא הוגדר'))}
+      ${(g3 => g3 ? `<div class="kicker" style="margin-top:10px">המטרות</div>${g3}` : '')(goalsHTML(goalTiers(readProfile(t.profile || []).raw, t.plan), 'לא הוגדר', traineeTrack(t)))}
       <div class="stats">
         ${st('ימי תנועה · 7 ימים', S.moved7, g ? '/ ' + g : '')}${st('ימי תנועה · 14 ימים', S.moved14, g ? '/ ' + g * 2 : '')}${st('דקות פעילות · 7 ימים', Math.round(S.minutes7))}
         ${st('אנרגיה אחרי תנועה', delta(S.energy))}${st('מצב רוח אחרי תנועה', delta(S.mood))}
