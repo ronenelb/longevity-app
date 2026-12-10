@@ -51,6 +51,15 @@ html{scroll-padding-top:64px}
 .gl.short{--gc:var(--c-easy)}.gl.medium{--gc:var(--series)}.gl.long{--gc:var(--c-str)}
 .gl .t{font-size:15px;font-weight:600;line-height:1.5}.gl.none .t{font-weight:400;color:var(--muted);font-size:13.5px}
 @media(max-width:700px){.goals{grid-template-columns:1fr}.gl{border-top:0;border-inline-start:3px solid var(--gc)}}
+/* live rows under the short-term goal (goalTrack) */
+.gtr{margin-top:10px;display:grid;gap:8px}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;background:var(--surface);border-radius:10px;padding:8px 10px}
+.gr span{font-size:13px;color:var(--ink2)}.gr b{font:600 15px Rubik,Heebo,sans-serif;font-variant-numeric:tabular-nums;text-align:end}
+.gr em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--warn-ink)}.gr.done em{color:var(--good-ink)}
+.gr i{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:linear-gradient(to left,var(--warn) var(--w),var(--grid) var(--w));margin-top:3px}
+.gr.done i{background:var(--good)}
+.gr small{grid-column:1/-1;font-size:11.5px;color:var(--muted)}
+.gsum{font-size:12px;color:var(--muted);text-align:end}
 </style>
 
 <style>
@@ -687,11 +696,51 @@ function goalTiers(profileRaw, plan) {
     { k: 'long', name: 'טווח ארוך', when: 'גיל 80', text: v(P.goal_long) || v(P.age80_goal) || v(L.goal_long) || v(L.age80_goal) },
   ];
 }
-/* the three tiers as cards (styles in Theme); '' when none is set. empty: what an unset tier says */
-function goalsHTML(tiers, empty = 'עוד לא הוגדר') {
-  if (!tiers.some(t => t.text)) return '';
+/* live status of measurable short-term goals. spec = the profile's goal_short_track, comma separated:
+   hrv (7-day HRV inside your normal range), protein [g] (daily average, default 1.6 g/kg), sleep_score [n] (7-night average, default 80),
+   workouts [n] (this week from Sunday, default 5), steps [n] (7-day average, default the steps goal). Needs prepare() first. */
+function goalTrack(spec) {
+  const s = String(spec || '').toLowerCase(), out = [];
+  if (!s.trim() || !daily || !daily.length) return out;
+  const asked = re => { const m = s.match(re); return m ? (m[1] !== undefined ? num(m[1]) : NaN) : null; }; // null: not tracked, NaN: default target
+  const end = daily[daily.length - 1].date, from = new Date(end); from.setDate(from.getDate() - 6);
+  const last7 = daily.filter(d => d.date >= from), avg = k => mean(last7.map(d => d[k]).filter(ok));
+  const row = (name, val, goal, pct, note) => out.push({ name, val, goal, pct: ok(pct) ? clamp(pct, 0, 100) : 0, done: ok(pct) && pct >= 100, note });
+  if (asked(/\bhrv\b/) !== null) {
+    const w = windows('hrv');
+    if (ok(w.rm) && ok(w.bsd) && w.bsd > 0) {
+      const lo = w.bm - w.bsd, hi = w.bm + w.bsd, gap = w.rm < lo ? lo - w.rm : w.rm > hi ? w.rm - hi : 0;
+      row('HRV מאוזן', `${gap && gap < 1 ? w.rm.toFixed(1) : Math.round(w.rm)} ms`, `טווח ${Math.round(lo)}–${Math.round(hi)}`, gap ? 100 - gap / w.bsd * 100 : 100,
+        !gap ? 'ממוצע 7 ימים בתוך הטווח הרגיל שלך' : w.rm < lo ? 'נמוך מהרגיל: יותר שינה והתאוששות' : 'גבוה מהרגיל שלך');
+    } else row('HRV מאוזן', '–', '', NaN, 'צריך עוד לילות כדי לקבוע את הטווח הרגיל');
+  }
+  const pr = asked(/protein\s*(\d+)?/);
+  if (pr !== null) {
+    const ws = (D.body || []).map(b => num(b.weight_kg)).filter(v => ok(v) && v > 0), wkg = ws.length ? ws[ws.length - 1] : NaN;
+    const tgt = ok(pr) ? pr : ok(wkg) ? Math.round(wkg * 1.6) : 120;
+    const days = Object.values(mealDays()).filter(d => d.date >= from && d.date <= end), a = mean(days.map(d => d.protein));
+    row('חלבון ביום', ok(a) ? `${Math.round(a)} ג'` : 'אין רישום', `יעד ${tgt}`, a / tgt * 100, days.length ? `ממוצע של ${days.length} ימים עם רישום` : 'רושמים ארוחות כדי למדוד');
+  }
+  const sl = asked(/sleep(?:_score)?\s*(\d+)?/);
+  if (sl !== null) { const t = ok(sl) ? sl : 80, a = avg('sleepScore'); row('ציון שינה', ok(a) ? String(Math.round(a)) : '–', `ממוצע ${t}+`, a / t * 100, 'ממוצע 7 הלילות האחרונים'); }
+  const wo = asked(/workouts?\s*(\d+)?/);
+  if (wo !== null) {
+    const t = ok(wo) ? wo : 5, ws0 = weekStart(new Date()), n = dedupeActivities((D.activities || []).map(a => ({ ...a, d: parseD(a.date) }))
+      .filter(a => a.d && a.d >= ws0 && num(a.duration_min) >= 10)).length;
+    row('אימונים השבוע', `${n} מתוך ${t}`, '', n / t * 100, 'מיום ראשון, אימונים של 10 דקות ומעלה');
+  }
+  const st = asked(/steps\s*(\d+)?/);
+  if (st !== null) { const t = ok(st) ? st : stepsGoal(), a = avg('steps'); row('צעדים ביום', ok(a) ? Math.round(a).toLocaleString('he-IL') : '–', `יעד ${t.toLocaleString('he-IL')}`, a / t * 100, 'ממוצע 7 ימים'); }
+  return out;
+}
+
+/* the three tiers as cards (styles in Theme); '' when none is set. empty: what an unset tier says; track: goalTrack() rows, shown in the short term */
+function goalsHTML(tiers, empty = 'עוד לא הוגדר', track = []) {
+  if (!tiers.some(t => t.text) && !track.length) return '';
   const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  return `<div class="goals">${tiers.map(t => `<div class="gl ${t.k}${t.text ? '' : ' none'}"><div class="kicker">${t.name} · ${t.when}</div><div class="t">${e(t.text || empty)}</div></div>`).join('')}</div>`;
+  const rows = track.length ? `<div class="gtr">${track.map(r => `<div class="gr${r.done ? ' done' : ''}"><span>${r.name}</span><b><bdi>${e(r.val)}</bdi></b><em>${r.done ? '✓ ' : ''}${e(r.goal)}</em>
+    <i style="--w:${Math.round(r.pct)}%"></i><small>${e(r.note || '')}</small></div>`).join('')}<div class="gsum">${track.filter(r => r.done).length} מתוך ${track.length} במסלול</div></div>` : '';
+  return `<div class="goals">${tiers.map(t => `<div class="gl ${t.k}${t.text || (t.k === 'short' && rows) ? '' : ' none'}"><div class="kicker">${t.name} · ${t.when}</div><div class="t">${e(t.text || (t.k === 'short' && rows ? '' : empty))}</div>${t.k === 'short' ? rows : ''}</div>`).join('')}</div>`;
 }
 
 /* rolling mean over n days (trend charts) */
@@ -974,7 +1023,7 @@ function render(data) {
 }
 
 function renderAge80() {
-  const el = $('#a80'), h = goalsHTML(goalTiers(PROFILE.raw), 'עוד לא הוגדר. מוסיפים בלשונית profile בגיליון');
+  const el = $('#a80'), h = goalsHTML(goalTiers(PROFILE.raw), 'עוד לא הוגדר. מוסיפים בלשונית profile בגיליון', goalTrack(PROFILE.raw.goal_short_track));
   el.hidden = !h; if (h) el.innerHTML = `<div class="chead"><b>המטרות שלי</b><span>מהקרוב לרחוק</span></div>${h}`;
 }
 
