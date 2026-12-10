@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head>
-<title>Longevity Dashboard</title>
+<title>ELBOIM Longevity · דשבורד</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Longevity">
+<meta name="apple-mobile-web-app-title" content="ELBOIM">
 
 <base target="_top">
 <meta charset="utf-8">
@@ -264,7 +264,7 @@ details.why[open] summary::after{transform:rotate(180deg)}
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="17" fill="none" stroke="var(--grid)" stroke-width="6"/><circle cx="21" cy="21" r="17" fill="none" stroke="var(--c-easy)" stroke-width="6" stroke-linecap="round" stroke-dasharray="78 107" transform="rotate(-90 21 21)"/><circle cx="21" cy="21" r="6" fill="var(--series)"/></svg>
-      <div><h1>Longevity</h1><div class="sub" id="sub">הדשבורד האישי שלך</div></div>
+      <div><h1>ELBOIM Longevity</h1><div class="sub" id="sub">הדשבורד האישי שלך</div></div>
     </div>
     <a class="btn" id="back" href="#">◉ בית</a>
   </header>
@@ -1134,21 +1134,28 @@ function renderTraining() {
   const load = d => (ok(d.mod) ? d.mod : 0) + 2 * (ok(d.vig) ? d.vig : 0);
   const byDay = {}; daily.forEach(d => byDay[d.date.toDateString()] = d);
   const hmStart = weekStart(new Date(end.getTime() - 5 * 7 * 864e5)), nW = 6, maxL = Math.max(1, ...daily.slice(-42).map(load));
-  const heat = chartBox('c_heat', 176, (W, H) => {
-    const lw = 26, cs = Math.min(34, (W - lw - 8) / nW - 4), cellH = Math.min(cs, (H - 26) / 7 - 4), gx = (W - lw - nW * (cs + 4)) / 2;
+  /* consistency = how many days a week you moved (10+ effort minutes), not how hard */
+  const wkDays = Array.from({ length: nW }, (_, c) => { let n = 0, seen = 0; for (let r = 0; r < 7; r++) { const dd = new Date(hmStart); dd.setDate(dd.getDate() + c * 7 + r); const row = byDay[dd.toDateString()]; if (row && dd <= end) { seen++; if (load(row) >= 10) n++; } } return { n, seen }; });
+  const full = wkDays.filter(w => w.seen === 7), avgDays = full.length ? full.reduce((a, w) => a + w.n, 0) / full.length : NaN;
+  const heat = chartBox('c_heat', 204, (W, H) => {
+    const lw = 26, cs = Math.min(34, (W - lw - 8) / nW - 4), cellH = Math.min(cs, (H - 48) / 7 - 4), gx = (W - lw - nW * (cs + 4)) / 2;
     let g = ''; ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'].forEach((dn, r) => g += tx(lw - 6, 4 + r * (cellH + 4) + cellH / 2 + 4, dn, { a: 'right' }));
     for (let c = 0; c < nW; c++) for (let r = 0; r < 7; r++) {
       const dd = new Date(hmStart); dd.setDate(dd.getDate() + c * 7 + r); const row = byDay[dd.toDateString()], fut = dd > end;
       const x = lw + gx + c * (cs + 4), y = 4 + r * (cellH + 4), v = row ? load(row) : NaN;
       const fill = fut || !row ? 'none' : `color-mix(in srgb,var(--c-easy) ${Math.round(12 + 88 * Math.min(1, v / maxL))}%,var(--grid))`;
       g += `<rect class="fd" style="transition-delay:${(c * 7 + r) * 12}ms" x="${r1(x)}" y="${r1(y)}" width="${r1(cs)}" height="${r1(cellH)}" rx="4" fill="${fill}"${fut || !row ? ' stroke="var(--line)" stroke-dasharray="2 2"' : ''}><title>${fmtD(dd)} · ${row ? Math.round(v) + ' דקות מאמץ' : fut ? 'עוד לא' : 'אין נתונים'}</title></rect>`;
-      if (r === 0 && (c % 2 === 0 || c === nW - 1)) g += tx(x + cs / 2, H - 6, fmtD(dd), { size: 10.5 });
+      if (r === 0) g += tx(x + cs / 2, 4 + 7 * (cellH + 4) + 13, LRI(`${wkDays[c].n}/7`), { size: 12, fill: 'var(--ink)', w: 600 });
+      if (r === 0 && (c % 2 === 0 || c === nW - 1)) g += tx(x + cs / 2, H - 4, fmtD(dd), { size: 10.5 });
     }
     return { svg: g };
   }, 'מפת חום של דקות מאמץ ביום, 6 שבועות', false);
-  const actDays = new Set(acts.filter(a => a.d > new Date(end.getTime() - 28 * 864e5)).map(a => a.d.toDateString())), restDays = 28 - actDays.size;
-  const heatCard = `<div class="card rv"><div class="chead"><b>עקביות: עומס יומי</b><span>6 שבועות · כהה = יותר דקות מאמץ</span></div>${heat}
-    <div class="expl">${restDays} ימים בלי אימון ב-4 השבועות האחרונים. ${restDays >= 4 && restDays <= 10 ? 'איזון טוב בין עומס להתאוששות.' : restDays < 4 ? 'מעט ימי מנוחה. כדאי לשבץ לפחות יום קל אחד בשבוע.' : 'הרבה ימים בלי מאמץ. נסו להוסיף אימון קצר באמצע השבוע.'}</div></div>`;
+  const restDays = daily.slice(-28).filter(d => load(d) < 10).length + Math.max(0, 28 - daily.slice(-28).length); // same rule as the active days above
+  const sw = pct => `<i style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;background:color-mix(in srgb,var(--c-easy) ${pct}%,var(--grid))"></i>`;
+  const heatCard = `<div class="card rv"><div class="chead"><b>עקביות: ימים פעילים בשבוע</b><span>6 שבועות</span></div>${heat}
+    <div class="expl" style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12.5px">${sw(12)} מנוחה ${sw(45)} מעט ${sw(75)} בינוני ${sw(100)} הרבה (${Math.round(maxL)} דק' מאמץ)<span style="color:var(--muted)">· מסגרת מקווקוות = אין נתון</span></div>
+    <div class="stats" style="margin-top:10px"><div>ימים פעילים בשבוע, ממוצע<b>${ok(avgDays) ? r1(avgDays) : '–'}<small> / 7</small></b></div><div>ימים בלי מאמץ, 4 שבועות<b>${restDays}<small> / 28</small></b></div></div>
+    <div class="expl">כל משבצת היא יום, וכל עמודה שבוע. המספר מתחת לכל שבוע: כמה ימים מתוך 7 היית פעיל. עקביות מודדת כמה ימים בשבוע זזת, לא כמה חזק. יום נספר כפעיל מ-10 דקות מאמץ לפי גרמין (דקה עצימה נספרת כשתיים). ${restDays >= 4 && restDays <= 10 ? 'איזון טוב בין עומס להתאוששות.' : restDays < 4 ? 'מעט ימי מנוחה. כדאי לשבץ לפחות יום קל אחד בשבוע.' : 'הרבה ימים בלי מאמץ. כדאי להוסיף אימון קצר באמצע השבוע.'}</div></div>`;
 
   /* ACWR gauge */
   const acute = daily.slice(-7).reduce((s, d) => s + load(d), 0), chronic = daily.slice(-28).reduce((s, d) => s + load(d), 0) / 4, acwr = chronic ? acute / chronic : NaN;
