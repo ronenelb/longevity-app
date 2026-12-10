@@ -66,6 +66,12 @@
   .ftags button.allok.on { background:var(--good); color:#04201d; }
   #feel .h span.ok { color:var(--good); }
 
+  /* coach card */
+  .coachc { cursor:pointer; border-color:#3ad1c544; }
+  .cdots { display:flex; gap:6px; direction:rtl; } .cdots i { flex:1; height:10px; border-radius:5px; background:var(--grid); }
+  .cdots i.on { background:var(--accent); } .cdots i.td { outline:1px solid var(--accent); outline-offset:1px; }
+  .cline { font-size:14px; margin-top:10px; color:var(--ink); }
+
   /* vitals */
   .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .vit { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
@@ -155,6 +161,7 @@
   <div id="loading"><div class="skel"></div><div class="skel" style="width:40%"></div><div style="margin-top:12px">טוען…</div></div>
   <div id="app" style="display:none">
     <div class="card"><div class="hero" id="hero"></div></div>
+    <div class="card coachc" id="coach" style="display:none"></div>
     <div class="card" id="feel"></div>
     <div class="g2" id="vitals" style="margin-bottom:12px"></div>
     <div class="card" id="food"></div>
@@ -167,6 +174,7 @@
 <nav class="bar">
   <a href="#" class="on" id="nHome"><span class="ic">◉</span>בית</a>
   <a href="#" id="nLog"><span class="ic">✎</span>יומן</a>
+  <a href="#" id="nCoach" style="display:none"><span class="ic">★</span>מאמן</a>
   <button class="fab" id="nAdd" aria-label="הוספת ארוחה">+</button>
   <a href="#" id="nDash"><span class="ic">▤</span>דשבורד</a>
   <a href="#" id="nSheet"><span class="ic">▦</span>גיליון</a>
@@ -195,7 +203,7 @@
 
 <script>
 /* Pilot demo: a fictional user with mock data (tools/demo_data.js). No server, no key, nothing is saved. */
-window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './' };
+window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './', coach: './' };
 /* Mock data for the pilot demo (longevity-app/demo/). A fictional user, built fresh on every load so the dates end today.
    Seeded, so everyone sees the same story. Built-in cause and effect, so the n-of-1 insights have something to find:
    alcohol, late dinners and hard workouts lower the next night's HRV; bedtime after midnight and late caffeine lower the sleep score. */
@@ -364,7 +372,7 @@ function makeDemoData() {
 .demo-ribbon { position: sticky; top: 0; z-index: 50; text-align: center; font: 600 12px system-ui, sans-serif; letter-spacing: .02em;
   color: #0b0f14; background: linear-gradient(90deg, #f7b267, #3ddc97); padding: calc(5px + env(safe-area-inset-top)) 10px 5px; direction: rtl; }
 /* trimmed report for the pilot */
-#nLog, #nSheet, #s-age, #s-trends, #bench, #nav a[href="#s-age"], #nav a[href="#s-trends"], #s-labs, #nav a[href="#s-labs"] { display: none !important; }
+#nLog, #nSheet, #s-age, #s-trends, #bench, #s-trainees, #nav a[href="#s-age"], #nav a[href="#s-trends"], #nav a[href="#s-trainees"], #s-labs, #nav a[href="#s-labs"] { display: none !important; }
 </style>
 <script>
 /* Shared dashboard logic: data prep, metrics and Dashboard renderers. Included by Dashboard.html and Home.html. */
@@ -491,6 +499,64 @@ function readiness() {
 const FEEL_FACES = ['😣', '😕', '😐', '🙂', '😄'];
 const FEEL_LABELS = ['ממש לא טוב', 'לא משהו', 'בסדר', 'טוב', 'מצוין'];
 const FEEL_TAGS = ['עייפות', 'כאב שרירים', 'סטרס', 'חולה'];
+/* ===================== virtual coach (shared by Coach, Home and the Dashboard's trainee cards) =====================
+   c = { plan, checkins, weekly, daily, activities, body } as rows from the trainee's sheet.
+   A day counts as "moved" if the check-in says so, or Garmin logged ≥10 minutes of activity that day. */
+const YES = v => /^(כן|yes|true|1)$/i.test(String(v == null ? '' : v).trim());
+const NO = v => /^(לא|no|false|0)$/i.test(String(v == null ? '' : v).trim());
+const sundayOf = (d = new Date()) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; };
+function coachStats(c, now = new Date()) {
+  const plan = c.plan || {}, goal = num(plan.days_goal);
+  const day = {};
+  const get = k => day[k] || (day[k] = { moved: false, min: 0, garminMin: 0, ci: null });
+  (c.activities || []).forEach(a => { const k = String(a.date).slice(0, 10), m = num(a.duration_min); if (ok(m)) get(k).garminMin += m; });
+  (c.checkins || []).forEach(r => { const k = String(r.date).slice(0, 10); if (k) get(k).ci = r; });
+  Object.values(day).forEach(v => {
+    const ciMin = v.ci && YES(v.ci.moved) ? num(v.ci.minutes) : NaN;
+    v.moved = (v.ci && YES(v.ci.moved)) || v.garminMin >= 10;
+    v.min = Math.max(ok(ciMin) ? ciMin : 0, v.garminMin);
+  });
+  const today = localDay(now), back = n => { const x = new Date(now); x.setDate(x.getDate() - n); return localDay(x); };
+  const at = k => day[k] || { moved: false, min: 0, ci: null };
+  const last = n => Array.from({ length: n }, (_, i) => back(n - 1 - i)); // oldest → today
+  const ws = localDay(sundayOf(now));
+  const week = Array.from({ length: 7 }, (_, i) => { const x = sundayOf(now); x.setDate(x.getDate() + i); const k = localDay(x); return { k, future: k > today, ...at(k) }; });
+  const moved7 = last(7).filter(k => at(k).moved).length, moved14 = last(14).filter(k => at(k).moved).length;
+  const minutes7 = last(7).reduce((s, k) => s + at(k).min, 0);
+  // "never miss twice": count back over the days before today (today is still open)
+  let missRun = 0; for (let i = 1; i <= 30 && !at(back(i)).moved; i++) missRun++;
+  const comebacks = last(29).slice(0, -1).filter((k, i, a) => i > 0 && at(k).moved && !at(a[i - 1]).moved).length;
+  const doubles = last(29).slice(0, -1).filter((k, i, a) => i > 0 && !at(k).moved && !at(a[i - 1]).moved).length;
+  // energy / mood: after − before, on days that had movement and both ratings
+  const pairs = (from, to, a, b) => (c.checkins || []).filter(r => { const k = String(r.date).slice(0, 10); return k >= from && k <= to && YES(r.moved); })
+    .map(r => num(r[b]) - num(r[a])).filter(ok);
+  const e30 = pairs(back(29), today, 'energy_before', 'energy_after'), m30 = pairs(back(29), today, 'mood_before', 'mood_after');
+  const eRecent = pairs(back(6), today, 'energy_before', 'energy_after'), ePrior = pairs(back(34), back(7), 'energy_before', 'energy_after');
+  const ciDates = (c.checkins || []).map(r => String(r.date).slice(0, 10)).filter(Boolean).sort();
+  const lastCi = ciDates[ciDates.length - 1];
+  const daysSinceCi = lastCi ? Math.round((parseD(today) - parseD(lastCi)) / 864e5) : Infinity;
+  const weekly = (c.weekly || []).filter(w => w.week_start).sort((a, b) => String(a.week_start) < String(b.week_start) ? -1 : 1);
+  const conf = weekly.map(w => ({ week: String(w.week_start).slice(0, 10), v: num(w.confidence_0_10), imp: num(w.importance_0_10) })).filter(x => ok(x.v));
+  const confDrop = conf.length >= 2 ? conf[conf.length - 1].v - conf[conf.length - 2].v : NaN;
+  const d7 = (c.daily || []).filter(r => String(r.date).slice(0, 10) >= back(6));
+  const steps7 = mean(d7.map(r => num(r.steps)).filter(ok)), sleep7 = mean(d7.map(r => num(r.sleep_hours)).filter(ok));
+  const wByWeek = {};
+  (c.body || []).forEach(r => { const w = num(r.weight_kg); if (!ok(w) || w <= 0) return; const k = localDay(sundayOf(parseD(r.date))); (wByWeek[k] = wByWeek[k] || []).push(w); });
+  const weights = Object.keys(wByWeek).sort().slice(-6).map(k => ({ week: k, avg: r1(mean(wByWeek[k])) }));
+  const alerts = [];
+  if (missRun >= 2) alerts.push(`${missRun} ימים ברצף בלי תנועה`);
+  if (ok(confDrop) && confDrop <= -2) alerts.push(`הביטחון ירד ב-${-confDrop} (${conf[conf.length - 2].v}→${conf[conf.length - 1].v})`);
+  if (eRecent.length >= 2 && ePrior.length >= 2 && mean(eRecent) <= mean(ePrior) - 1) alerts.push(`השיפור באנרגיה אחרי תנועה ירד (${r1(mean(ePrior))}→${r1(mean(eRecent))})`);
+  if (daysSinceCi >= 3) alerts.push(lastCi ? `${daysSinceCi} ימים בלי צ'ק-אין` : 'עוד אין צ\'ק-אין');
+  return {
+    plan, goal, today, weekStart: ws, week, moved7, moved14, minutes7, missRun, comebacks, doubles,
+    movedToday: at(today).moved, todayCheckin: at(today).ci, strip: last(14).map(k => ({ k, ...at(k) })),
+    energy: { avg: mean(e30), n: e30.length }, mood: { avg: mean(m30), n: m30.length },
+    daysSinceCi, lastCi, weekly, conf, thisWeekly: weekly.find(w => String(w.week_start).slice(0, 10) === ws) || null,
+    steps7, sleep7, weights, alerts,
+  };
+}
+
 function localDay(d = new Date()) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
 function todayFeel() {
   const row = (D.checkin || []).find(r => String(r.date).slice(0, 10) === localDay());
@@ -1118,7 +1184,7 @@ function renderHome(data) {
   $('#hello').textContent = h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
   $('#date').textContent = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#sync').textContent = data.generated ? 'עודכן ' + data.generated.slice(11) : '';
-  [homeHero, homeFeel, homeVitals, homeFood, homeWeek, homeLong, homeInsight].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+  [homeHero, homeCoach, homeFeel, homeVitals, homeFood, homeWeek, homeLong, homeInsight].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
 }
 
 /* ring helper: animates from empty to value */
@@ -1139,6 +1205,24 @@ function homeHero() {
     <div><div class="state"><i></i>${R.label}</div><div class="act">${R.plan.title}</div>
       ${R.plan.why.length ? `<ul class="why">${R.plan.why.map(w => `<li>${w}</li>`).join('')}</ul>` : ''}</div>`;
   animate(el);
+}
+
+/* virtual coach (pilot trainees only): this week's movement days and the payoff, with a shortcut to today's check-in */
+function homeCoach() {
+  const el = $('#coach');
+  $('#nCoach').style.display = D.coach ? '' : 'none';
+  if (!D.coach) { el.style.display = 'none'; return; }
+  const S = coachStats({ ...D.coach, daily: D.daily, activities: D.activities, body: D.body });
+  const n = S.week.filter(d => d.moved).length, goal = ok(S.goal) ? S.goal : null;
+  const dots = S.week.map(d => `<i class="${d.moved ? 'on' : ''}${d.k === S.today ? ' td' : ''}"></i>`).join('');
+  const line = S.movedToday ? '✓ זזת היום'
+    : S.missRun === 1 ? 'אתמול יום חופש. היום: לא מפספסים פעמיים'
+    : S.energy.n >= 2 ? `אחרי תנועה את מרגישה ${signed(S.energy.avg, 1)} אנרגיה` : 'גם 10 דקות נחשבות';
+  el.style.display = '';
+  el.innerHTML = `<div class="h"><b>המאמן שלי</b><span>${goal ? `${n} מתוך ${goal} ימים השבוע` : `${n} ימי תנועה השבוע`}</span></div>
+    <div class="cdots">${dots}</div><div class="cline">${line}</div>
+    <button class="addbtn" id="coachCi">${S.todayCheckin ? '✓ צ\'ק-אין של היום · עריכה' : 'צ\'ק-אין יומי · 20 שניות'}</button>`;
+  el.onclick = e => { if (e.target.id === 'coachCi') sessionStorage.setItem('coach_open', 'checkin'); go('coach'); };
 }
 
 /* one tap "how do I feel": saved to today's check-in, and it reshapes today's readiness and plan */
@@ -1292,6 +1376,7 @@ const go = page => { if (window.PWA_ROUTES) location.href = PWA_ROUTES[page || '
 $('#nHome').onclick = e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 $('#nLog').onclick = e => { e.preventDefault(); go('log'); };
 $('#nDash').onclick = e => { e.preventDefault(); go('dashboard'); };
+$('#nCoach').onclick = e => { e.preventDefault(); go('coach'); };
 $('#nSheet').onclick = e => { e.preventDefault(); window.open('https://docs.google.com/spreadsheets/d/1icFRKbhSaUkhx8pvlPBh1iIjIYECvI4-HdqMd_VBYqU/edit', '_blank'); };
 $('#nAdd').onclick = () => openSheet();
 

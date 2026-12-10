@@ -210,7 +210,7 @@
 
 <script>
 /* PWA bridge: google.script.run -> POST to the Longevity API with the access key. */
-window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html' };
+window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html', coach: './coach.html' };
 (() => {
   const API = 'https://script.google.com/macros/s/AKfycbw4SypENuvvgTe30omYcPYHxo1bbR33R4OK28D9e0QUpCA8yghZYbw7OwO_D1W7dNvqRQ/exec', TK = 'longevity_key', AS = 'longevity_as';
   const asUser = () => localStorage.getItem(AS) || '';
@@ -313,7 +313,7 @@ window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.htm
 })();
 </script>
 <style>
-html.lite #nLog, html.lite #nSheet, html.lite #s-age, html.lite #s-trends, html.lite #bench, html.lite #nav a[href="#s-age"], html.lite #nav a[href="#s-trends"] { display: none !important; }
+html.lite #nLog, html.lite #nSheet, html.lite #s-age, html.lite #s-trends, html.lite #bench, html.lite #s-trainees, html.lite #nav a[href="#s-age"], html.lite #nav a[href="#s-trends"], html.lite #nav a[href="#s-trainees"] { display: none !important; }
 #pwaUsers { display: flex; align-items: center; justify-content: center; gap: 8px; direction: rtl; font: 600 12px system-ui, sans-serif; color: #9fb0c3;
   padding: calc(6px + env(safe-area-inset-top)) 12px 6px; background: #0e141c; border-bottom: 1px solid #1f2a38; }
 #pwaUsers select { font: 600 13px system-ui, sans-serif; color: #06210f; background: #3ddc97; border: 0; border-radius: 999px; padding: 5px 12px; }

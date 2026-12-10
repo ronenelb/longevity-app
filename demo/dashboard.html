@@ -130,6 +130,19 @@
   .tile { transition:transform .15s; } .tile .val { font-size:26px; }
   .card { box-shadow:0 1px 2px #0000000a; }
   .labgroup, #bench { overflow-x:auto; }
+  /* trainees */
+  .tr-h { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; } .tr-h b { font-size:16px; }
+  .alerts { margin:0 0 10px; padding:0; list-style:none; } .alerts li { font-size:13px; padding:6px 10px; border-radius:8px; background:var(--crit-bg); margin-bottom:4px; }
+  .tr-ok { font-size:12px; color:var(--good); }
+  .tr-g { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .tr-g div { background:var(--bg); border-radius:8px; padding:7px 8px; } .tr-g span { display:block; font-size:11px; color:var(--muted); }
+  .tr-g b { font-size:18px; font-variant-numeric:tabular-nums; } .tr-g small { font-size:11px; color:var(--muted); font-weight:500; }
+  .tr-strip { display:flex; gap:3px; margin:10px 0 2px; direction:ltr; } .tr-strip i { flex:1; height:10px; border-radius:3px; background:var(--grid); } .tr-strip i.on { background:var(--series-1); }
+  .tr-sub { font-size:11px; color:var(--muted); }
+  .tr-conf { display:flex; align-items:flex-end; gap:4px; height:46px; margin-top:4px; direction:ltr; }
+  .tr-conf div { flex:1; max-width:28px; background:var(--series-1); border-radius:3px 3px 0 0; position:relative; min-height:2px; }
+  .tr-conf div span { position:absolute; top:-15px; left:0; right:0; text-align:center; font-size:10px; color:var(--ink2); }
+  .tr-side { font-size:12px; color:var(--ink2); margin-top:10px; border-top:1px solid var(--grid); padding-top:8px; }
   @media (max-width:600px) {
     .labgroup td:nth-child(5), .labgroup th:nth-child(5) { display:none; }
     td, th { padding:6px 3px; font-size:12px; }
@@ -146,7 +159,7 @@
   <div id="loading">טוען נתונים…</div>
   <div id="app" style="display:none">
     <nav class="nav" id="nav">
-      <a href="#s-today">היום</a><a href="#s-age">גיל ביולוגי</a><a href="#s-train">אימונים</a><a href="#s-sleep">שינה</a><a href="#s-food">תזונה</a><a href="#s-why">מה משפיע</a><a href="#s-trends">מגמות</a><a href="#s-body">גוף וכושר</a><a href="#s-labs">בדיקות דם</a>
+      <a href="#s-today">היום</a><a href="#s-age">גיל ביולוגי</a><a href="#s-train">אימונים</a><a href="#s-sleep">שינה</a><a href="#s-food">תזונה</a><a href="#s-why">מה משפיע</a><a href="#s-trends">מגמות</a><a href="#s-body">גוף וכושר</a><a href="#s-labs">בדיקות דם</a><a href="#s-trainees" id="navTr" style="display:none">מתאמנים</a>
     </nav>
 
     <section id="s-today">
@@ -203,13 +216,18 @@
       <div class="card" id="labs"></div>
     </section>
 
+    <section id="s-trainees" style="display:none">
+      <div class="sec"><h2>מתאמנים</h2><span>נקרא בזמן אמת מהגיליון של כל מתאמן. שום נתון לא מועתק לגיליון שלך</span></div>
+      <div class="grid g2" id="trainees"><div class="empty">טוען…</div></div>
+    </section>
+
     <div class="note">מידע למעקב אישי, לא אבחנה רפואית. ערך מחוץ לטווח הייחוס כדאי להראות לרופא.</div>
   </div>
 </div>
 
 <script>
 /* Pilot demo: a fictional user with mock data (tools/demo_data.js). No server, no key, nothing is saved. */
-window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './' };
+window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './', coach: './' };
 /* Mock data for the pilot demo (longevity-app/demo/). A fictional user, built fresh on every load so the dates end today.
    Seeded, so everyone sees the same story. Built-in cause and effect, so the n-of-1 insights have something to find:
    alcohol, late dinners and hard workouts lower the next night's HRV; bedtime after midnight and late caffeine lower the sleep score. */
@@ -378,7 +396,7 @@ function makeDemoData() {
 .demo-ribbon { position: sticky; top: 0; z-index: 50; text-align: center; font: 600 12px system-ui, sans-serif; letter-spacing: .02em;
   color: #0b0f14; background: linear-gradient(90deg, #f7b267, #3ddc97); padding: calc(5px + env(safe-area-inset-top)) 10px 5px; direction: rtl; }
 /* trimmed report for the pilot */
-#nLog, #nSheet, #s-age, #s-trends, #bench, #nav a[href="#s-age"], #nav a[href="#s-trends"], #s-labs, #nav a[href="#s-labs"] { display: none !important; }
+#nLog, #nSheet, #s-age, #s-trends, #bench, #s-trainees, #nav a[href="#s-age"], #nav a[href="#s-trends"], #nav a[href="#s-trainees"], #s-labs, #nav a[href="#s-labs"] { display: none !important; }
 </style>
 <script>
 /* Shared dashboard logic: data prep, metrics and Dashboard renderers. Included by Dashboard.html and Home.html. */
@@ -505,6 +523,64 @@ function readiness() {
 const FEEL_FACES = ['😣', '😕', '😐', '🙂', '😄'];
 const FEEL_LABELS = ['ממש לא טוב', 'לא משהו', 'בסדר', 'טוב', 'מצוין'];
 const FEEL_TAGS = ['עייפות', 'כאב שרירים', 'סטרס', 'חולה'];
+/* ===================== virtual coach (shared by Coach, Home and the Dashboard's trainee cards) =====================
+   c = { plan, checkins, weekly, daily, activities, body } as rows from the trainee's sheet.
+   A day counts as "moved" if the check-in says so, or Garmin logged ≥10 minutes of activity that day. */
+const YES = v => /^(כן|yes|true|1)$/i.test(String(v == null ? '' : v).trim());
+const NO = v => /^(לא|no|false|0)$/i.test(String(v == null ? '' : v).trim());
+const sundayOf = (d = new Date()) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; };
+function coachStats(c, now = new Date()) {
+  const plan = c.plan || {}, goal = num(plan.days_goal);
+  const day = {};
+  const get = k => day[k] || (day[k] = { moved: false, min: 0, garminMin: 0, ci: null });
+  (c.activities || []).forEach(a => { const k = String(a.date).slice(0, 10), m = num(a.duration_min); if (ok(m)) get(k).garminMin += m; });
+  (c.checkins || []).forEach(r => { const k = String(r.date).slice(0, 10); if (k) get(k).ci = r; });
+  Object.values(day).forEach(v => {
+    const ciMin = v.ci && YES(v.ci.moved) ? num(v.ci.minutes) : NaN;
+    v.moved = (v.ci && YES(v.ci.moved)) || v.garminMin >= 10;
+    v.min = Math.max(ok(ciMin) ? ciMin : 0, v.garminMin);
+  });
+  const today = localDay(now), back = n => { const x = new Date(now); x.setDate(x.getDate() - n); return localDay(x); };
+  const at = k => day[k] || { moved: false, min: 0, ci: null };
+  const last = n => Array.from({ length: n }, (_, i) => back(n - 1 - i)); // oldest → today
+  const ws = localDay(sundayOf(now));
+  const week = Array.from({ length: 7 }, (_, i) => { const x = sundayOf(now); x.setDate(x.getDate() + i); const k = localDay(x); return { k, future: k > today, ...at(k) }; });
+  const moved7 = last(7).filter(k => at(k).moved).length, moved14 = last(14).filter(k => at(k).moved).length;
+  const minutes7 = last(7).reduce((s, k) => s + at(k).min, 0);
+  // "never miss twice": count back over the days before today (today is still open)
+  let missRun = 0; for (let i = 1; i <= 30 && !at(back(i)).moved; i++) missRun++;
+  const comebacks = last(29).slice(0, -1).filter((k, i, a) => i > 0 && at(k).moved && !at(a[i - 1]).moved).length;
+  const doubles = last(29).slice(0, -1).filter((k, i, a) => i > 0 && !at(k).moved && !at(a[i - 1]).moved).length;
+  // energy / mood: after − before, on days that had movement and both ratings
+  const pairs = (from, to, a, b) => (c.checkins || []).filter(r => { const k = String(r.date).slice(0, 10); return k >= from && k <= to && YES(r.moved); })
+    .map(r => num(r[b]) - num(r[a])).filter(ok);
+  const e30 = pairs(back(29), today, 'energy_before', 'energy_after'), m30 = pairs(back(29), today, 'mood_before', 'mood_after');
+  const eRecent = pairs(back(6), today, 'energy_before', 'energy_after'), ePrior = pairs(back(34), back(7), 'energy_before', 'energy_after');
+  const ciDates = (c.checkins || []).map(r => String(r.date).slice(0, 10)).filter(Boolean).sort();
+  const lastCi = ciDates[ciDates.length - 1];
+  const daysSinceCi = lastCi ? Math.round((parseD(today) - parseD(lastCi)) / 864e5) : Infinity;
+  const weekly = (c.weekly || []).filter(w => w.week_start).sort((a, b) => String(a.week_start) < String(b.week_start) ? -1 : 1);
+  const conf = weekly.map(w => ({ week: String(w.week_start).slice(0, 10), v: num(w.confidence_0_10), imp: num(w.importance_0_10) })).filter(x => ok(x.v));
+  const confDrop = conf.length >= 2 ? conf[conf.length - 1].v - conf[conf.length - 2].v : NaN;
+  const d7 = (c.daily || []).filter(r => String(r.date).slice(0, 10) >= back(6));
+  const steps7 = mean(d7.map(r => num(r.steps)).filter(ok)), sleep7 = mean(d7.map(r => num(r.sleep_hours)).filter(ok));
+  const wByWeek = {};
+  (c.body || []).forEach(r => { const w = num(r.weight_kg); if (!ok(w) || w <= 0) return; const k = localDay(sundayOf(parseD(r.date))); (wByWeek[k] = wByWeek[k] || []).push(w); });
+  const weights = Object.keys(wByWeek).sort().slice(-6).map(k => ({ week: k, avg: r1(mean(wByWeek[k])) }));
+  const alerts = [];
+  if (missRun >= 2) alerts.push(`${missRun} ימים ברצף בלי תנועה`);
+  if (ok(confDrop) && confDrop <= -2) alerts.push(`הביטחון ירד ב-${-confDrop} (${conf[conf.length - 2].v}→${conf[conf.length - 1].v})`);
+  if (eRecent.length >= 2 && ePrior.length >= 2 && mean(eRecent) <= mean(ePrior) - 1) alerts.push(`השיפור באנרגיה אחרי תנועה ירד (${r1(mean(ePrior))}→${r1(mean(eRecent))})`);
+  if (daysSinceCi >= 3) alerts.push(lastCi ? `${daysSinceCi} ימים בלי צ'ק-אין` : 'עוד אין צ\'ק-אין');
+  return {
+    plan, goal, today, weekStart: ws, week, moved7, moved14, minutes7, missRun, comebacks, doubles,
+    movedToday: at(today).moved, todayCheckin: at(today).ci, strip: last(14).map(k => ({ k, ...at(k) })),
+    energy: { avg: mean(e30), n: e30.length }, mood: { avg: mean(m30), n: m30.length },
+    daysSinceCi, lastCi, weekly, conf, thisWeekly: weekly.find(w => String(w.week_start).slice(0, 10) === ws) || null,
+    steps7, sleep7, weights, alerts,
+  };
+}
+
 function localDay(d = new Date()) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
 function todayFeel() {
   const row = (D.checkin || []).find(r => String(r.date).slice(0, 10) === localDay());
@@ -1117,9 +1193,46 @@ function wireNav() {
 </script>
 
 <script>
+/* ---------- trainees (owner only): live from each trainee's own sheet ---------- */
+function renderTrainees(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  $('#s-trainees').style.display = ''; $('#navTr').style.display = '';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  $('#trainees').innerHTML = list.map(t => {
+    if (t.error) return `<div class="card"><div class="tr-h"><b>${esc(t.name)}</b></div><div class="empty">לא נקרא: ${esc(t.error)}</div></div>`;
+    const S = coachStats(t), g = ok(S.goal) ? S.goal : null;
+    const delta = (x) => x.n ? `${signed(x.avg, 1)}<small> · ${x.n} אימונים</small>` : '–';
+    const conf = S.conf.slice(-8);
+    const w = S.weights;
+    return `<div class="card">
+      <div class="tr-h"><b>${esc(t.name)}</b><span class="tr-sub">${S.lastCi ? 'צ\'ק-אין אחרון ' + fmtD(parseD(S.lastCi)) : 'אין צ\'ק-אין'}</span></div>
+      ${S.alerts.length ? `<ul class="alerts">${S.alerts.map(a => `<li>🔴 ${esc(a)}</li>`).join('')}</ul>` : '<div class="tr-ok">✓ אין סימני נשירה</div>'}
+      <div class="tr-g">
+        <div><span>ימי תנועה · 7 ימים</span><b>${S.moved7}</b><small>${g ? ' / ' + g : ''}</small></div>
+        <div><span>ימי תנועה · 14 ימים</span><b>${S.moved14}</b><small>${g ? ' / ' + g * 2 : ''}</small></div>
+        <div><span>דקות פעילות · 7 ימים</span><b>${Math.round(S.minutes7)}</b></div>
+        <div><span>אנרגיה אחרי תנועה</span><b>${delta(S.energy)}</b></div>
+        <div><span>מצב רוח אחרי תנועה</span><b>${delta(S.mood)}</b></div>
+        <div><span>צעדים · שינה (7 ימים)</span><b>${ok(S.steps7) ? Math.round(S.steps7 / 100) / 10 + 'K' : '–'}</b><small> · ${ok(S.sleep7) ? r1(S.sleep7) + ' ש\'' : '–'}</small></div>
+      </div>
+      <div class="tr-strip">${S.strip.map(d => `<i class="${d.moved ? 'on' : ''}" title="${d.k}"></i>`).join('')}</div>
+      <div class="tr-sub">14 הימים האחרונים · כחול = יום עם תנועה</div>
+      <div class="tr-sub" style="margin-top:10px">ביטחון (0–10) לאורך השבועות</div>
+      ${conf.length ? `<div class="tr-conf">${conf.map(c => `<div style="height:${Math.max(4, c.v * 10)}%" title="${c.week}"><span>${c.v}</span></div>`).join('')}</div>` : '<div class="empty">עוד אין סיכום שבועי</div>'}
+      <div class="tr-side">משקל, ממוצע שבועי: ${w.length ? w.slice(-4).map(x => `<bdi>${x.avg}</bdi>`).join(' ← ') + ' ק"ג' : 'אין שקילות ב-60 הימים האחרונים'}</div>
+    </div>`;
+  }).join('');
+}
+function loadTrainees(data) {
+  // Only the owner's own view: the web app (no user field) or the admin key looking at itself.
+  if (data.user && (data.user.id !== 'me' || data.user.view === 'lite')) return;
+  google.script.run.withSuccessHandler(renderTrainees).withFailureHandler(e => console.warn('trainees', e)).getTraineesData();
+}
+
 /* ---------- start ---------- */
 if (typeof google !== 'undefined' && google.script && google.script.run) {
-  google.script.run.withSuccessHandler(render).withFailureHandler(e => { $('#loading').textContent = 'שגיאה בטעינה: ' + e.message; }).getDashboardData();
+  let trLoaded = false;
+  google.script.run.withSuccessHandler(d => { render(d); if (!trLoaded) { trLoaded = true; loadTrainees(d); } }).withFailureHandler(e => { $('#loading').textContent = 'שגיאה בטעינה: ' + e.message; }).getDashboardData();
 } else if (window.__DATA__) {
   render(window.__DATA__);
 }
