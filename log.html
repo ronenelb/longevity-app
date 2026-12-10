@@ -259,7 +259,7 @@ html{scroll-padding-top:64px}
 
 <script>
 /* PWA bridge: google.script.run -> POST to the Longevity API with the access key. */
-window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html', coach: './coach.html' };
+window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html', coach: './coach.html', habits: './habits.html' };
 (() => {
   const API = 'https://script.google.com/macros/s/AKfycbw4SypENuvvgTe30omYcPYHxo1bbR33R4OK28D9e0QUpCA8yghZYbw7OwO_D1W7dNvqRQ/exec', TK = 'longevity_key', AS = 'longevity_as';
   const asUser = () => localStorage.getItem(AS) || '';

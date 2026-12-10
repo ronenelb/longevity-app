@@ -257,6 +257,17 @@ details.why[open] summary::after{transform:rotate(180deg)}
 .trc{display:flex;align-items:flex-end;gap:6px;height:56px;margin-top:18px;direction:ltr}
 .trc div{flex:1;max-width:30px;background:var(--series);border-radius:4px 4px 0 0;position:relative;min-height:3px}
 .trc div span{position:absolute;top:-17px;left:0;right:0;text-align:center;font:600 11px Rubik,sans-serif;color:var(--ink2)}
+/* habits to break (trainee card) */
+.hb{grid-column:1/-1}
+.hph{display:flex;gap:4px;margin:12px 0 4px}.hph div{flex:1;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.35}
+.hph i{display:block;height:8px;border-radius:4px;background:var(--grid);margin-bottom:5px}.hph .on i{background:var(--c-easy)}.hph .now{color:var(--ink);font-weight:700}.hph .now i{outline:2px solid var(--c-easy);outline-offset:1px}
+.hch{width:100%;height:150px;display:block;direction:ltr;margin-top:8px}
+.htg{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13px;margin-top:8px}.htg i{height:10px;border-radius:5px;background:var(--warn)}
+.hba{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.hba th{font:500 12px Heebo,sans-serif;color:var(--muted);text-align:center;padding-bottom:4px}.hba th:first-child{text-align:start}
+.hba td{padding:7px 0;border-top:1px solid var(--grid);text-align:center;font-variant-numeric:tabular-nums}.hba td:first-child{text-align:start}.hba small{color:var(--muted);font-size:11.5px}
+.hba .up{color:var(--good-ink);font-weight:600}.hba .dn{color:var(--warn-ink);font-weight:600}
+.hmsg{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:13px;line-height:1.55}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.hgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -350,7 +361,7 @@ details.why[open] summary::after{transform:rotate(180deg)}
 
 <script>
 /* PWA bridge: google.script.run -> POST to the Longevity API with the access key. */
-window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html', coach: './coach.html' };
+window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html', coach: './coach.html', habits: './habits.html' };
 (() => {
   const API = 'https://script.google.com/macros/s/AKfycbw4SypENuvvgTe30omYcPYHxo1bbR33R4OK28D9e0QUpCA8yghZYbw7OwO_D1W7dNvqRQ/exec', TK = 'longevity_key', AS = 'longevity_as';
   const asUser = () => localStorage.getItem(AS) || '';
@@ -459,7 +470,7 @@ html.lite #nLog, html.lite #nSheet, html.lite #s-age, html.lite #s-trends, html.
 #pwaUsers select { font: 600 13px Heebo, system-ui, sans-serif; color: var(--accent-ink, #fff); background: var(--accent, #4f6bed); border: 0; border-radius: 999px; padding: 5px 12px; }
 </style>
 <script>
-/* Shared logic: data prep and metrics. Included by Dashboard.html, Home.html and Coach.html; the Dashboard's drawing code lives in Dashboard.html. */
+/* Shared logic: data prep and metrics. Included by Dashboard.html, Home.html, Coach.html and Habits.html; the Dashboard's drawing code lives in Dashboard.html. */
 /* ===================== data loading ===================== */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -878,6 +889,130 @@ function compare(pairs) { // pairs: [{g: true|false, v: number}]
   return { enough: true, ma, mb, na: a.length, nb: b.length, d: sp ? (ma - mb) / sp : 0 };
 }
 
+/* ===================== habits to break (pilot: quitting smoking). Shared by Habits, Home and the Dashboard's trainee cards =====================
+   Health framing only: nothing here counts money. Input: { profile, log, daily, activities, body, benchmarks } as raw sheet rows. */
+const HABIT_TRIGGERS = ['קפה', 'אחרי אוכל', 'סטרס', 'אלכוהול', 'נהיגה', 'הפסקה בעבודה', 'חברים מעשנים', 'שעמום'];
+const HABIT_PHASES = ['שבוע מיפוי', 'הכנה', 'הפסקה · שבועות 1–4', 'שימור'];
+const HABIT_SLIP_MSG = 'מעידה אחת לא מוחקת את מה שבנית. הכלל שלנו: לא מפספסים פעמיים. היום חוזרים ל-0, ומחר הוא יום 1. מה היה הטריגר, ואיזו תוכנית אם-אז נפעיל בפעם הבאה?';
+const isYesV = v => /^(yes|y|כן|true|1)$/i.test(String(v == null ? '' : v).trim());
+const isoK = v => { const m = String(v == null ? '' : v).match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : ''; };
+const addDaysK = (k, n) => { const d = parseD(k); d.setDate(d.getDate() + n); return localDay(d); };
+const daysBetweenK = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+/* runs at a steady pace: Garmin runs (not trail) whose average pace is within ±5% of the median pace of the runs before the quit date */
+function steadyRunHR(acts, quit) {
+  const runs = (acts || []).map(a => ({ k: isoK(a.date), km: num(a.distance_km), min: num(a.duration_min), hr: num(a.avg_hr), t: String(a.type || '').toLowerCase() }))
+    .filter(a => a.k && /run/.test(a.t) && !/trail/.test(a.t) && a.km >= 1 && ok(a.min) && ok(a.hr) && a.hr > 0)
+    .map(a => ({ ...a, pace: a.min / a.km }));
+  const pre = runs.filter(a => a.k < quit), post = runs.filter(a => a.k >= quit);
+  const c = median(pre.map(a => a.pace));
+  if (!ok(c)) return { nB: 0, nA: 0, before: NaN, after: NaN, pace: NaN };
+  const near = a => Math.abs(a.pace - c) / c <= 0.05;
+  const b = pre.filter(near).map(a => a.hr), af = post.filter(near).map(a => a.hr);
+  return { before: mean(b), after: mean(af), nB: b.length, nA: af.length, pace: c };
+}
+
+function habitStats(h, now = new Date()) {
+  const p = h.profile || {}, today = localDay(now), yest = addDaysK(today, -1);
+  const start = isoK(p.start_date), quit = isoK(p.quit_date);
+  const log = (h.log || []).map(r => ({
+    k: isoK(r.date), cigs: num(r.cigarettes), urges: num(r.urges_resisted), conf: num(r.confidence_0_10), craving: num(r.craving_0_10),
+    trig: String(r.triggers || '').split(/[,،]/).map(s => s.trim()).filter(Boolean), ifthen: isYesV(r.ifthen_used), note: r.note || '', raw: r,
+  })).filter(r => r.k && r.k <= today).sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
+  const byDay = {}; log.forEach(r => { byDay[r.k] = r; });
+  const quitOn = !!quit && today >= quit;
+
+  // phase: mapping week (7 days from start) -> preparation -> quit weeks 1-4 -> maintenance
+  const phase = quitOn ? (daysBetweenK(quit, today) < 28 ? 2 : 3) : (start && today >= start && daysBetweenK(start, today) >= 7 ? 1 : 0);
+  const quitWeek = quitOn ? Math.floor(daysBetweenK(quit, today) / 7) + 1 : 0;
+  const daysToQuit = quit && !quitOn ? daysBetweenK(today, quit) : NaN;
+
+  // smoke-free counter: from the quit date; a slip starts it again from the next day (no failure language anywhere)
+  const slipDays = log.filter(r => quitOn && r.k >= quit && r.cigs > 0).map(r => r.k);
+  const lastSlip = slipDays.length ? slipDays[slipDays.length - 1] : '';
+  const freeFrom = quitOn ? (lastSlip ? addDaysK(lastSlip, 1) : quit) : '';
+  const freeDays = quitOn ? Math.max(0, daysBetweenK(freeFrom, today)) : NaN;
+  const daysSinceQuit = quitOn ? daysBetweenK(quit, today) + 1 : 0;
+  const freeLogged = quitOn ? log.filter(r => r.k >= quit && r.cigs === 0).length : 0;
+  const slipToday = quitOn && !!byDay[today] && byDay[today].cigs > 0;
+  const slipYesterday = quitOn && yest >= quit && !!byDay[yest] && byDay[yest].cigs > 0;
+
+  // the week (last 7 days)
+  const wk = log.filter(r => r.k > addDaysK(today, -7));
+  const urges7 = wk.reduce((s, r) => s + (ok(r.urges) ? r.urges : 0), 0);
+  const cigs7 = wk.filter(r => ok(r.cigs));
+  const ifthen7 = wk.filter(r => r.ifthen).length;
+
+  // confidence and its trend (latest vs the entries of the 7 days before it)
+  const confs = log.filter(r => ok(r.conf));
+  const confLast = confs.length ? confs[confs.length - 1] : null;
+  const confPrev = confLast ? confs.filter(r => r.k < confLast.k && r.k >= addDaysK(confLast.k, -7)).map(r => r.conf) : [];
+  const confTrend = confLast && confPrev.length ? confLast.conf - mean(confPrev) : NaN;
+  const confDrop = confLast && confPrev.length ? confLast.conf - Math.max(...confPrev) : NaN;
+
+  // triggers: the mapping week (7 days from start_date; without one, everything logged before the quit date)
+  const mapRows = start ? log.filter(r => r.k >= start && r.k < addDaysK(start, 7)) : log.filter(r => !quit || r.k < quit);
+  const tc = {}; mapRows.forEach(r => r.trig.forEach(t => { tc[t] = (tc[t] || 0) + 1; }));
+  const mapTriggers = Object.entries(tc).sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ t, n }));
+  const mapCigs = mapRows.filter(r => ok(r.cigs));
+
+  // alerts for the coach
+  const alerts = [];
+  const allTrig = [...new Set(log.flatMap(r => r.trig))];
+  for (const t of allTrig) {
+    const run = end => [0, 1, 2].every(i => { const r = byDay[addDaysK(end, -i)]; return r && r.trig.includes(t); });
+    if (run(today) || run(yest)) alerts.push({ type: 'trigger', text: `אותו טריגר 3 ימים ברצף: ${t}` });
+  }
+  if (slipToday || slipYesterday) alerts.push({ type: 'slip', text: slipToday && slipYesterday ? 'מעידה יומיים ברצף' : `מעידה ${slipToday ? 'היום' : 'אתמול'}`, msg: HABIT_SLIP_MSG });
+  if (ok(confDrop) && confDrop <= -2) alerts.push({ type: 'confidence', text: `ירידה בביטחון: ${confLast.conf} (לפני כן עד ${Math.max(...confPrev)})` });
+
+  // body: 14 days before the quit date vs since (HRV: the last 7 days)
+  const dr = (h.daily || []).map(r => ({ k: isoK(r.date), rhr: num(r.resting_hr), hrv: num(r.hrv_last_night_ms), sleep: num(r.sleep_score) })).filter(r => r.k);
+  const av = (rows, key) => { const v = rows.map(r => r[key]).filter(x => ok(x) && x > 0); return { v: mean(v), n: v.length }; };
+  let bodyRows = [];
+  if (quitOn) {
+    const pre = dr.filter(r => r.k < quit && r.k >= addDaysK(quit, -14)), post = dr.filter(r => r.k >= quit && r.k <= today);
+    const post7 = post.filter(r => r.k > addDaysK(today, -7));
+    const row = (key, label, unit, better, b, a, dig = 0) => ({ key, label, unit, better, before: b.v, after: a.v, nB: b.n, nA: a.n, dig });
+    const vo = (h.benchmarks || []).map(r => ({ k: isoK(r.date), v: num(r.vo2max) })).filter(r => r.k && ok(r.v)).sort((a, b) => a.k < b.k ? -1 : 1);
+    const voB = vo.filter(r => r.k < quit).slice(-1)[0], voA = vo.filter(r => r.k >= quit).slice(-1)[0];
+    const wt = (h.body || []).map(r => ({ k: isoK(r.date), v: num(r.weight_kg) })).filter(r => r.k && ok(r.v) && r.v > 0);
+    const wtLast = wt.filter(r => r.k < quit).sort((x, y) => x.k < y.k ? -1 : 1).slice(-1)[0]; // no weigh-in in the 30 days before: the last one before
+    const run = steadyRunHR(h.activities, quit);
+    bodyRows = [
+      row('rhr', 'דופק במנוחה', 'bpm', -1, av(pre, 'rhr'), av(post, 'rhr')),
+      row('hrv', 'HRV · ממוצע 7 ימים', 'ms', 1, av(pre, 'hrv'), av(post7.length ? post7 : post, 'hrv')),
+      row('vo2', 'VO2max', '', 1, { v: voB ? voB.v : NaN, n: voB ? 1 : 0 }, { v: voA ? voA.v : NaN, n: voA ? 1 : 0 }, 1),
+      row('sleep', 'ציון שינה', '', 1, av(pre, 'sleep'), av(post, 'sleep')),
+      row('weight', 'משקל', 'ק"ג', 0, (x => x.n ? x : { v: wtLast ? wtLast.v : NaN, n: wtLast ? 1 : 0 })(av(wt.filter(r => r.k < quit && r.k >= addDaysK(quit, -30)), 'v')), av(wt.filter(r => r.k >= quit), 'v'), 1),
+      row('run', 'דופק בריצה בקצב קבוע', 'bpm', -1, { v: run.before, n: run.nB }, { v: run.after, n: run.nA }),
+    ];
+    bodyRows.runPace = run.pace;
+  }
+  const sleepRow = bodyRows.find(r => r.key === 'sleep');
+  const sleepDown = !!sleepRow && ok(sleepRow.before) && ok(sleepRow.after) && sleepRow.after < sleepRow.before - 1;
+
+  // your own experiment: the night's HRV after a day of 0–1 / 2–3 / 4+ cigarettes (Garmin dates the night by the morning it ends)
+  const hrvBy = {}; dr.forEach(r => { if (ok(r.hrv) && r.hrv > 0) hrvBy[r.k] = r.hrv; });
+  const groups = [['0–1', 0, 1], ['2–3', 2, 3], ['4+', 4, 999]].map(([label, a, b]) => ({ label, a, b, v: [] }));
+  log.forEach(r => { if (!ok(r.cigs)) return; const v = hrvBy[addDaysK(r.k, 1)]; if (!ok(v)) return; const g = groups.find(g => r.cigs >= g.a && r.cigs <= g.b); if (g) g.v.push(v); });
+  const experiment = { groups: groups.map(g => ({ label: g.label, n: g.v.length, avg: mean(g.v) })), ready: groups.every(g => g.v.length >= 3) };
+
+  // per-day series for the coach's chart: from the mapping week (or 3 weeks back), at most 60 days
+  let from = start || (log[0] && log[0].k) || addDaysK(today, -20);
+  if (daysBetweenK(from, today) > 59) from = addDaysK(today, -59);
+  const series = [];
+  for (let k = from; k <= today; k = addDaysK(k, 1)) { const r = byDay[k]; series.push({ k, cigs: r ? r.cigs : NaN, urges: r ? r.urges : NaN }); }
+
+  const ifThens = ['if_then_1', 'if_then_2', 'if_then_3'].map(f => p[f]).filter(Boolean);
+  const medical = { maccabi: p.maccabi_program || '', meds: p.meds_with_doctor || '' };
+  return {
+    p, today, start, quit, quitOn, phase, quitWeek, daysToQuit, freeDays, freeFrom, lastSlip, daysSinceQuit, freeLogged, slipToday, slipYesterday,
+    log, byDay, todayLog: byDay[today] || null, urges7, cigs7, ifthen7, confLast, confTrend, confDrop, mapRows, mapCigs, mapTriggers,
+    alerts, bodyRows, sleepDown, experiment, series, ifThens, medical, lastLog: log.length ? log[log.length - 1].k : '',
+  };
+}
 </script>
 
 <script>
@@ -1556,12 +1691,106 @@ function traineeTrack(t) {
   finally { prepare(mine); }
 }
 
+/* ---------- habits to break (trainee card, owner only). Health framing only: no money anywhere. ---------- */
+function habitCard(t) {
+  const H = habitStats({ ...t.habits, daily: t.daily, activities: t.activities, body: t.body, benchmarks: t.benchmarks });
+  const st = (lbl, v, sub = '') => `<div>${lbl}<b>${v}${sub ? `<small> ${sub}</small>` : ''}</b></div>`;
+  // phase bar with its dates
+  const d = k => k ? fmtD(parseD(k)) : '?';
+  const spans = [H.start ? `${d(H.start)}–${d(addDaysK(H.start, 6))}` : 'בלי תאריך', H.quit && H.start ? `עד ${d(addDaysK(H.quit, -1))}` : '', H.quit ? `${d(H.quit)}–${d(addDaysK(H.quit, 27))}` : '', H.quit ? `מ-${d(addDaysK(H.quit, 28))}` : ''];
+  const phase = `<div class="hph">${HABIT_PHASES.map((l, i) => `<div class="${i <= H.phase ? 'on' : ''} ${i === H.phase ? 'now' : ''}"><i></i>${l}<br><small>${spans[i]}</small></div>`).join('')}</div>`;
+  // tiles
+  const cig7 = H.cigs7.length ? r1(mean(H.cigs7.map(r => r.cigs))) : '–';
+  const confTxt = H.confLast ? `${H.confLast.conf}${ok(H.confTrend) && Math.abs(H.confTrend) >= 0.5 ? ` <small>${H.confTrend > 0 ? '↑' : '↓'} ${LRI((H.confTrend > 0 ? '+' : '−') + r1(Math.abs(H.confTrend)))}</small>` : ''}` : '–';
+  const med = [isYesV(H.medical.maccabi) ? 'מכבי ✓' : /^(no|לא)$/i.test(H.medical.maccabi) ? 'בלי מכבי' : '', isYesV(H.medical.meds) ? 'תרופות עם רופא ✓' : /^(no|לא)$/i.test(H.medical.meds) ? 'בלי תרופות' : ''].filter(Boolean).join(' · ') || 'לא מולא';
+  const tiles = `<div class="stats">
+    ${st('ימים בלי עישון', H.quitOn ? H.freeDays : '–', H.quitOn ? `· ${H.freeLogged} נקיים מתוך ${H.daysSinceQuit}` : ok(H.daysToQuit) ? `· עוד ${H.daysToQuit} ימים להפסקה` : '· אין תאריך הפסקה')}
+    ${st('דחפים שעברו · 7 ימים', H.urges7, `· אם-אז ${H.ifthen7} פעמים`)}
+    ${st('ביטחון (0–10)', confTxt)}
+    ${st('סיגריות ביום · 7 ימים', cig7, ok(num(H.p.baseline_cigs_per_day)) ? `· לפני: ${num(H.p.baseline_cigs_per_day)}` : '')}
+    <div>ליווי רפואי<b style="font:500 13.5px Heebo,sans-serif;white-space:normal;margin-top:3px">${med}</b></div>
+  </div>`;
+  // per-day chart: cigarettes and resisted urges, with the quit date
+  const S = H.series, W = 600, Hh = 150, top = 14, bot = 22, n = S.length;
+  let chart = '<div class="empty">עוד אין רישומים</div>';
+  if (H.log.length) {
+    const mx = Math.max(1, ...S.map(x => Math.max(ok(x.cigs) ? x.cigs : 0, ok(x.urges) ? x.urges : 0)));
+    const cw = W / n, bw = Math.max(2, cw * 0.36), y = v => Hh - bot - v / mx * (Hh - top - bot);
+    const bars = S.map((x, i) => {
+      const x0 = i * cw + cw / 2;
+      return (ok(x.cigs) ? `<rect x="${x0 - bw}" y="${y(x.cigs)}" width="${bw}" height="${Hh - bot - y(x.cigs)}" rx="1.5" fill="var(--warn)"><title>${x.k}: ${x.cigs} סיגריות</title></rect>` : '')
+        + (ok(x.urges) ? `<rect x="${x0}" y="${y(x.urges)}" width="${bw}" height="${Hh - bot - y(x.urges)}" rx="1.5" fill="var(--good)"><title>${x.k}: ${x.urges} דחפים שעברו</title></rect>` : '')
+        + (!ok(x.cigs) && !ok(x.urges) ? `<circle cx="${x0}" cy="${Hh - bot - 3}" r="1.5" fill="var(--muted)"/>` : '');
+    }).join('');
+    const qi = H.quit ? S.findIndex(x => x.k >= H.quit) : -1;
+    const qline = qi >= 0 ? `<line x1="${qi * cw}" x2="${qi * cw}" y1="4" y2="${Hh - bot}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${qi * cw + 4}" y="12" font-size="11" fill="var(--ink2)">הפסקה</text>` : '';
+    chart = `<svg class="hch" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none">
+      <line x1="0" x2="${W}" y1="${Hh - bot}" y2="${Hh - bot}" stroke="var(--grid)"/>${bars}${qline}
+      <text x="2" y="${Hh - 6}" font-size="11" fill="var(--muted)">${d(S[0].k)}</text><text x="${W - 2}" y="${Hh - 6}" font-size="11" fill="var(--muted)" text-anchor="end">היום</text></svg>
+      <div class="legend"><span><i style="background:var(--warn)"></i>סיגריות</span><span><i style="background:var(--good)"></i>דחפים שעברו</span><span>· נקודה = אין רישום</span></div>`;
+  }
+  // triggers of the mapping week
+  const tmax = Math.max(1, ...H.mapTriggers.map(x => x.n));
+  const trig = H.mapTriggers.length ? `<div class="htg">${H.mapTriggers.slice(0, 8).map(x => `<span>${esc(x.t)}</span><i style="width:${x.n / tmax * 100}%"></i><b>${x.n}</b>`).join('')}</div>
+      <div class="mrow"><span>${H.mapRows.length} ימי רישום${H.mapCigs.length ? ` · ${r1(mean(H.mapCigs.map(r => r.cigs)))} סיגריות ביום בממוצע` : ''}</span></div>`
+    : '<div class="empty">עוד אין טריגרים משבוע המיפוי</div>';
+  // before / after
+  let board = `<div class="empty">יופיע מיום ההפסקה${H.quit ? ` (${d(H.quit)})` : ''}: 14 יום לפני מול התקופה שמאז.</div>`;
+  if (H.quitOn) {
+    const cell = (v, n, dig) => ok(v) ? `${dig ? r1(v) : Math.round(v)}<br><small>${n} ${n === 1 ? 'מדידה' : 'ימים'}</small>` : '–';
+    const ch = r => {
+      if (!ok(r.before) || !ok(r.after)) return '–';
+      const dd = r.after - r.before, cls = !r.better || Math.abs(dd) < (r.dig ? 0.3 : 1) ? '' : dd * r.better > 0 ? 'up' : 'dn';
+      const v = r.dig ? r1(Math.abs(dd)) : Math.round(Math.abs(dd));
+      return v ? `<span class="${cls}">${LRI((dd > 0 ? '+' : '−') + v)}</span>` : '<span>0</span>';
+    };
+    const pace = H.bodyRows.runPace;
+    board = `<table class="hba"><tr><th>מדד</th><th>לפני</th><th>אחרי</th><th>שינוי</th></tr>
+      ${H.bodyRows.map(r => `<tr><td>${r.label}${r.unit ? ` <small>${r.unit}</small>` : ''}${r.key === 'run' && ok(pace) ? `<br><small>קצב ${Math.floor(pace)}:${String(Math.round(pace % 1 * 60)).padStart(2, '0')} ±5%</small>` : ''}</td>
+        <td>${cell(r.before, r.nB, r.dig)}</td><td>${cell(r.after, r.nA, r.dig)}</td><td>${ch(r)}</td></tr>`).join('')}</table>
+      ${H.sleepDown ? '<div class="mrow"><span>השינה ירדה: צפוי בשבועות הראשונים של הגמילה מניקוטין, ולרוב חולף.</span></div>' : ''}`;
+  }
+  // alerts, with a ready message after a slip
+  const al = H.alerts.map(a => `<span class="chip crit">🔴 ${esc(a.text)}</span>`).join('');
+  const slip = H.alerts.find(a => a.type === 'slip');
+  const msg = slip ? `<div class="hmsg"><b>הודעה מוצעת:</b> ${esc(slip.msg)}
+      <div style="margin-top:8px"><button class="btn" data-hmsg="${esc(t.id)}" style="min-height:36px;font-size:13px">📋 העתק ורשום ב-coach_log</button></div></div>` : '';
+  const notes = (t.habits.notes || []).slice(-2).reverse();
+  const links = t.url ? `<div class="pills" style="margin-top:14px">${[['habit_profile', '📝 פרופיל ההרגל'], ['habit_log', '✅ רישומים'], ['coach_log', '💬 יומן מאמן']]
+    .filter(([k]) => t.gids && t.gids[k] != null).map(([k, l]) => `<a class="btn" style="min-height:38px;font-size:13px" target="_blank" rel="noopener" href="${esc(t.url)}#gid=${t.gids[k]}">${l}</a>`).join('')}</div>` : '';
+  return { alerts: H.alerts.length, html: `<div class="card rv tr hb">
+    <div class="chead"><b style="font-size:17px">${esc(t.name)} · 🚭 הפסקת עישון</b><span>${H.lastLog ? 'רישום אחרון ' + d(H.lastLog) : 'אין רישומים'}</span></div>
+    <div class="pills" style="margin:0 0 4px">${al || '<span class="chip good">✓ אין התראות</span>'}</div>${msg}
+    ${phase}${tiles}
+    <div class="hgrid" style="margin-top:14px">
+      <div><div class="kicker">סיגריות ודחפים לפי יום</div>${chart}</div>
+      <div><div class="kicker">טריגרים · שבוע המיפוי</div>${trig}</div>
+    </div>
+    <div class="kicker" style="margin-top:16px">מדדי בריאות · לפני מול אחרי</div>${board}
+    ${notes.length ? `<div class="src">יומן מאמן: ${notes.map(x => `${esc(x.date)} · ${esc(String(x.text).slice(0, 80))}`).join(' | ')}</div>` : ''}
+    ${links}
+  </div>` };
+}
+$('#trainees') && $('#trainees').addEventListener('click', e => {
+  const b = e.target.closest('[data-hmsg]'); if (!b) return;
+  const text = HABIT_SLIP_MSG;
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).catch(() => {}).finally(() => {
+    b.disabled = true; b.textContent = 'רושם…';
+    google.script.run.withSuccessHandler(() => { b.textContent = '✓ הועתק ונרשם'; })
+      .withFailureHandler(err => { b.disabled = false; b.textContent = 'לא נרשם: ' + err.message; })
+      .logCoachNote({ user: b.dataset.hmsg, type: 'message', text });
+  });
+});
+
 function renderTrainees(list) {
   if (!Array.isArray(list) || !list.length) return;
   $('#s-trainees').hidden = false; $('#navTr').hidden = false;
   let alerts = 0;
   $('#trainees').innerHTML = list.map(t => {
     if (t.error) return `<div class="card rv"><div class="chead"><b>${esc(t.name)}</b></div><div class="empty">לא נקרא: ${esc(t.error)}</div></div>`;
+    let hb = '';
+    if (t.habits) { try { const c = habitCard(t); alerts += c.alerts; hb = c.html; } catch (e) { console.error('habitCard', e); } }
+    if (t.hasCoach === false) return hb; // habits only: no movement-coach card
     const S = coachStats(t), g = ok(S.goal) ? S.goal : null;
     alerts += S.alerts.length;
     const delta = x => x.n ? `${LRI((x.avg > 0 ? '+' : x.avg < 0 ? '−' : '') + r1(Math.abs(x.avg)))}<small> · ${x.n} אימונים</small>` : '–';
@@ -1585,7 +1814,7 @@ function renderTrainees(list) {
       ${t.url ? `<div class="pills" style="margin-top:14px">${[['profile', '🎯 מטרות'], ['plan', '📝 התוכנית'], ['coach_checkin', '✅ צ\'ק-אינים'], ['weekly', '🗓 סיכומים שבועיים']]
         .filter(([k]) => t.gids && t.gids[k] != null).map(([k, l]) => `<a class="btn" style="min-height:38px;font-size:13px" target="_blank" rel="noopener" href="${esc(t.url)}#gid=${t.gids[k]}">${l}</a>`).join('')}</div>` : ''}
       <div class="src">משקל, ממוצע שבועי: ${w.length ? w.slice(-4).map(x => `<bdi>${x.avg}</bdi>`).join(' ← ') + ' ק"ג' : 'אין שקילות ב-60 הימים האחרונים'}</div>
-    </div>`;
+    </div>` + hb;
   }).join('');
   setSum('trainees', alerts ? `🔴 ${alerts} אזהרות` : '✓ הכל תקין');
   reveal();

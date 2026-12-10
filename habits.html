@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<title>ELBOIM Longevity · ההרגלים שלי</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="ELBOIM">
+
+<base target="_top">
+<meta charset="utf-8">
+<meta name="theme-color" content="#f5f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<!-- Shared look for every page (Dashboard, Home, Coach, log page): fonts, colour tokens in light and dark, base type, goal tiers. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm personal health instrument. Few hues, generous air, numbers first.
+   IDEA: a morning check-up card that unfolds into chapters; each domain has its own hue family.
+   PICTURE: readiness ring + contributors on top; each section leads with its chart.
+   COLOUR and TYPE: soft neutrals, status colours only for status; Rubik numbers, Heebo text.
+   LAYOUT: 1120px column, sticky chapter nav, cards in three weights (hero, chart card, flat tile). */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f6f3,#0f1115);--surface:light-dark(#ffffff,#171a20);--panel:light-dark(#f0f2ee,#1d2128);--line:light-dark(#e4e6e1,#262a32);--grid:light-dark(#eceee9,#21252d);
+--ink:light-dark(#16181d,#eceef2);--ink2:light-dark(#4a4e57,#b8bcc6);--muted:light-dark(#62666f,#8b909b);
+--series:light-dark(#4f6bed,#8193ff);--soft:light-dark(#4f6bed55,#8193ff66);--band:light-dark(#4f6bed16,#8193ff1f);
+--good:light-dark(#1f9d6b,#3fbf8a);--good-ink:light-dark(#16805a,#4fd1a0);--good-bg:light-dark(#1f9d6b17,#3fbf8a22);
+--warn:light-dark(#e2a03f,#f0b550);--warn-ink:light-dark(#9a6a00,#ffc96b);--warn-bg:light-dark(#e2a03f22,#f0b55024);
+--crit:light-dark(#d9534f,#f06a64);--crit-ink:light-dark(#c2413b,#ff8a84);--crit-bg:light-dark(#d9534f17,#f06a6424);
+--s-deep:light-dark(#3b4cca,#7d8cff);--s-rem:light-dark(#8b6cf0,#b39bff);--s-light:light-dark(#b9c4f5,#5c6b94);--s-awake:light-dark(#f0a08a,#f08a6e);
+--c-easy:light-dark(#2a9d8f,#3bb3a5);--c-mod:light-dark(#e9c46a,#e9c46a);--c-hard:light-dark(#e76f51,#f0825f);--c-str:light-dark(#6d5fd6,#8f82f0);
+--n-protein:light-dark(#5b7cfa,#7d97ff);--n-fiber:light-dark(#7fb24e,#9fd06a);
+--shadow:0 1px 2px #0000000d,0 4px 16px #00000008;--shadow2:0 2px 4px #00000010,0 12px 28px #0000000f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Heebo,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.val,.big,.ring b,.nm{font-family:Rubik,Heebo,sans-serif;font-variant-numeric:tabular-nums}
+bdi{unicode-bidi:isolate}
+:focus-visible{outline:3px solid var(--series);outline-offset:2px;border-radius:8px}
+html{scroll-padding-top:64px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* names the phone pages used before the redesign, mapped onto the tokens above */
+:root{--accent:var(--series);--accent-ink:light-dark(#ffffff,#0f1115);--accent-bg:light-dark(#4f6bed14,#8193ff1f);--surface2:var(--surface);--card:var(--surface);
+--protein:var(--n-protein);--fiber:var(--n-fiber);--plants:var(--s-rem);--series-1:var(--series);--series-2:var(--c-hard);--mono:Rubik,Heebo,sans-serif}
+/* goals by horizon: short, medium, long (goalTiers() in Core) */
+.goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gl{background:var(--panel);border-radius:12px;padding:10px 12px;border-top:3px solid var(--gc)}
+.gl.short{--gc:var(--c-easy)}.gl.medium{--gc:var(--series)}.gl.long{--gc:var(--c-str)}
+.gl .t{font-size:15px;font-weight:600;line-height:1.5}.gl.none .t{font-weight:400;color:var(--muted);font-size:13.5px}
+@media(max-width:700px){.goals{grid-template-columns:1fr}.gl{border-top:0;border-inline-start:3px solid var(--gc)}}
+/* live rows under the short-term goal (goalTrack) */
+.gtr{margin-top:10px;display:grid;gap:8px}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;background:var(--surface);border-radius:10px;padding:8px 10px}
+.gr span{font-size:13px;color:var(--ink2)}.gr b{font:600 15px Rubik,Heebo,sans-serif;font-variant-numeric:tabular-nums;text-align:end}
+.gr em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--warn-ink)}.gr.done em{color:var(--good-ink)}
+.gr i{grid-column:1/-1;display:block;height:6px;border-radius:3px;background:linear-gradient(to left,var(--warn) var(--w),var(--grid) var(--w));margin-top:3px}
+.gr.done i{background:var(--good)}
+.gr small{grid-column:1/-1;font-size:11.5px;color:var(--muted)}
+.gsum{font-size:12px;color:var(--muted);text-align:end}
+</style>
+
+<style>
+  /* Habits to break (pilot: quitting smoking), in the shared look. Health framing only: no money anywhere. */
+  * { -webkit-tap-highlight-color:transparent; }
+  html, body { background:var(--bg); }
+  body { min-height:100vh; }
+  .wrap { max-width:560px; margin:0 auto; padding:14px 16px calc(110px + env(safe-area-inset-bottom)); }
+  .num { font-family:Rubik,Heebo,sans-serif; font-variant-numeric:tabular-nums; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:6px 2px 16px; }
+  header h1 { font:700 24px/1.15 Rubik,Heebo,sans-serif; margin:0; } header .sub { color:var(--muted); font-size:13px; margin-top:2px; }
+  .home { display:inline-flex; align-items:center; min-height:40px; color:var(--ink); text-decoration:none; font:500 14px Heebo,sans-serif; border:1px solid var(--line); background:var(--surface); padding:0 14px; border-radius:999px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px; box-shadow:var(--shadow); }
+  .h { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; gap:8px; }
+  .h b { font-size:15px; font-weight:600; } .h span { font-size:12.5px; color:var(--muted); }
+  .empty { color:var(--muted); font-size:13.5px; line-height:1.55; }
+  /* counter */
+  .hero { text-align:center; padding:22px 16px; border-radius:22px; background:linear-gradient(130deg,var(--good-bg),var(--surface) 70%); }
+  .hero .k { font-size:13.5px; color:var(--ink2); } .hero .v { font:700 64px/1.05 Rubik,sans-serif; color:var(--good-ink); margin:6px 0 2px; font-variant-numeric:tabular-nums; }
+  .hero .u { font-size:15px; color:var(--ink); font-weight:600; }
+  .hero .s { font-size:13.5px; color:var(--ink2); line-height:1.55; margin-top:8px; } .hero .s b { color:var(--ink); }
+  .phase { display:flex; gap:4px; margin-top:14px; } .phase div { flex:1; text-align:center; font-size:11px; color:var(--muted); }
+  .phase i { display:block; height:6px; border-radius:3px; background:var(--grid); margin-bottom:5px; } .phase .on i { background:var(--c-easy); } .phase .now { color:var(--ink); font-weight:700; }
+  .rule { margin-top:12px; padding:10px 12px; border-radius:12px; font-size:13.5px; line-height:1.55; background:var(--panel); color:var(--ink2); text-align:right; }
+  .rule.hot { background:var(--warn-bg); color:var(--ink); }
+  .primary { width:100%; min-height:52px; border:0; border-radius:14px; background:var(--accent); color:var(--accent-ink); font:700 16px Heebo,sans-serif; cursor:pointer; margin-bottom:12px; }
+  .primary:disabled { opacity:.5; }
+  /* before / after */
+  .ba { width:100%; border-collapse:collapse; font-size:14px; } .ba td { padding:9px 0; border-bottom:1px solid var(--grid); } .ba tr:last-child td { border:0; }
+  .ba td:nth-child(2), .ba td:nth-child(3) { text-align:center; font-family:Rubik,Heebo,sans-serif; font-variant-numeric:tabular-nums; width:64px; }
+  .ba td:last-child { width:34px; text-align:center; font-size:17px; } .ba th { font:500 12px Heebo,sans-serif; color:var(--muted); padding-bottom:4px; }
+  .up { color:var(--good-ink); } .dn { color:var(--warn-ink); } .eq { color:var(--muted); }
+  .note { font-size:12.5px; color:var(--muted); line-height:1.5; margin-top:8px; }
+  .note.hot { color:var(--ink); background:var(--warn-bg); padding:9px 11px; border-radius:10px; }
+  /* experiment */
+  .xp { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; align-items:end; height:150px; margin-top:6px; }
+  .xp div { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-size:12px; color:var(--muted); }
+  .xp i { width:70%; border-radius:8px 8px 3px 3px; background:var(--series-1); } .xp b { font:600 16px Rubik,sans-serif; color:var(--ink); margin-bottom:4px; }
+  .prog { font-size:13.5px; line-height:1.7; } .prog span { display:inline-block; min-width:76px; }
+  .ahead div { padding:9px 0; border-bottom:1px solid var(--grid); font-size:14px; line-height:1.55; } .ahead div:last-child { border:0; }
+  .ahead small { display:block; font-size:12px; color:var(--muted); font-weight:600; }
+  .rem div { font-size:14px; line-height:1.55; padding:9px 0; border-bottom:1px solid var(--grid); } .rem div:last-child { border:0; }
+  .rem small { display:block; font-size:12px; color:var(--muted); }
+  /* bottom sheet */
+  .scrim { position:fixed; inset:0; background:#0008; z-index:20; opacity:0; pointer-events:none; transition:opacity .2s; } .scrim.on { opacity:1; pointer-events:auto; }
+  .sheet { position:fixed; inset-inline:0; bottom:0; z-index:21; max-height:92vh; overflow:auto; background:var(--surface); border-radius:22px 22px 0 0; border-top:1px solid var(--line);
+           padding:10px 16px calc(18px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:transform .28s cubic-bezier(.2,.8,.2,1); max-width:560px; margin:0 auto; box-shadow:var(--shadow2); }
+  .sheet.on { transform:none; } .grab { width:40px; height:4px; border-radius:2px; background:var(--line); margin:0 auto 12px; }
+  .sheet h2 { font:700 18px Rubik,Heebo,sans-serif; margin:0 0 4px; }
+  .q { font-size:13.5px; color:var(--ink2); margin:16px 0 7px; } .q b { color:var(--ink); }
+  .opts { display:flex; gap:6px; flex-wrap:wrap; }
+  .opts button { flex:1 1 auto; min-width:44px; min-height:44px; padding:0 10px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--ink2); font:500 14px Heebo,sans-serif; cursor:pointer; }
+  .opts button.on { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+  .step { display:grid; grid-template-columns:52px 1fr 52px; gap:10px; align-items:center; }
+  .step button { height:52px; border-radius:14px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font:600 24px Rubik,sans-serif; cursor:pointer; }
+  .step b { text-align:center; font:700 34px Rubik,sans-serif; font-variant-numeric:tabular-nums; }
+  input { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); color:var(--ink); font:16px Heebo,sans-serif; }
+  input[type=range] { padding:0; border:0; background:none; accent-color:var(--accent); height:32px; }
+  .rng { display:grid; grid-template-columns:1fr 46px; gap:10px; align-items:center; } .rng b { font:600 24px Rubik,sans-serif; text-align:center; color:var(--accent); }
+  .ends { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:-4px; }
+  .msg { text-align:center; font-size:13px; color:var(--muted); min-height:18px; margin-top:8px; } .msg.err { color:var(--crit-ink); }
+  .toast { position:fixed; top:14px; left:14px; right:14px; z-index:30; background:var(--good); color:var(--accent-ink); font-weight:700; text-align:center; padding:12px; border-radius:12px; display:none; box-shadow:var(--shadow2); }
+  #loading { padding:80px 0; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+  <header>
+    <div><h1>ההרגלים שלי</h1><div class="sub" id="date"></div></div>
+    <a href="#" class="home" id="home">◉ בית</a>
+  </header>
+  <div id="loading">טוען…</div>
+  <div id="app" style="display:none">
+    <div class="card hero" id="hero"></div>
+    <button class="primary" id="openCi">צ'ק-אין · 10 שניות</button>
+    <div class="card rem" id="plan"></div>
+    <div class="card" id="body"></div>
+    <div class="card" id="xp"></div>
+    <div class="card ahead" id="ahead"></div>
+  </div>
+  <div id="nohabits" class="card empty" style="display:none">מודול ההרגלים עוד לא הופעל בחשבון הזה.</div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="ciSheet" role="dialog" aria-modal="true" aria-labelledby="ciTitle">
+  <div class="grab"></div>
+  <h2 id="ciTitle">צ'ק-אין</h2>
+  <div class="opts" id="ciDay" style="margin-top:8px"></div>
+  <div class="q"><b>סיגריות היום</b></div>
+  <div class="step"><button data-s="cigarettes" data-d="-1" aria-label="פחות">−</button><b id="vCig">0</b><button data-s="cigarettes" data-d="1" aria-label="עוד">+</button></div>
+  <div class="q"><b>דחפים שעברו</b> (רצית, ולא עישנת)</div>
+  <div class="step"><button data-s="urges_resisted" data-d="-1" aria-label="פחות">−</button><b id="vUrg">0</b><button data-s="urges_resisted" data-d="1" aria-label="עוד">+</button></div>
+  <div class="q">מה הפעיל את הרצון? <span>(אפשר כמה)</span></div>
+  <div class="opts" id="ciTrig"></div>
+  <div id="ciIf">
+    <div class="q">השתמשתי בתוכנית האם-אז</div>
+    <div class="opts" id="ciIfOpts"><button data-v="yes">כן</button><button data-v="no">לא</button></div>
+  </div>
+  <div class="q"><b>כמה אתה בטוח שתעמוד בזה מחר?</b></div>
+  <div class="rng"><input type="range" min="0" max="10" step="1" id="ciConf"><b id="ciConfV">5</b></div>
+  <div class="ends"><span>0 · בכלל לא</span><span>10 · לגמרי</span></div>
+  <div class="q">הערה <span>(לא חובה)</span></div>
+  <input id="ciNote" maxlength="300">
+  <button class="primary" id="ciSave" style="margin-top:16px">שמירה</button>
+  <div class="msg" id="ciMsg"></div>
+</div>
+
+<script>
+/* PWA bridge: google.script.run -> POST to the Longevity API with the access key. */
+window.PWA_ROUTES = { home: './', dashboard: './dashboard.html', log: './log.html', coach: './coach.html', habits: './habits.html' };
+(() => {
+  const API = 'https://script.google.com/macros/s/AKfycbw4SypENuvvgTe30omYcPYHxo1bbR33R4OK28D9e0QUpCA8yghZYbw7OwO_D1W7dNvqRQ/exec', TK = 'longevity_key', AS = 'longevity_as';
+  const asUser = () => localStorage.getItem(AS) || '';
+  const CACHE = () => 'longevity_data' + (asUser() ? ':' + asUser() : '');
+  if (localStorage.getItem('longevity_view') === 'lite') document.documentElement.classList.add('lite');
+  // A key can arrive in the URL hash (#k=..., from the setup QR). The hash never reaches a server.
+  const m = location.hash.match(/[#&]k=([0-9a-f]{64})/);
+  if (m) { localStorage.setItem(TK, m[1]); history.replaceState(null, '', location.pathname + location.search); window.__KEY_SAVED__ = true; }
+  addEventListener('hashchange', () => { if (/[#&]k=[0-9a-f]{64}/.test(location.hash)) location.reload(); });
+
+  function keyPrompt(msg) {
+    if (document.getElementById('pwaKey')) return;
+    const d = document.createElement('div');
+    d.id = 'pwaKey';
+    d.innerHTML = `<div style="position:fixed;inset:0;z-index:9999;background:rgba(5,8,12,.94);display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;direction:rtl;color:#e6edf3">
+      <div style="max-width:360px;width:100%;background:#121821;border:1px solid #243040;border-radius:18px;padding:22px">
+        <div style="font-size:20px;font-weight:700;margin-bottom:6px">🔑 מפתח גישה</div>
+        <div style="font-size:14px;color:#9fb0c3;line-height:1.5;margin-bottom:14px">${msg || 'הדבק את מפתח הגישה (64 תווים) מדף ההתקנה במחשב.'}</div>
+        <input id="pwaKeyIn" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste key"
+          style="width:100%;box-sizing:border-box;font:14px ui-monospace,monospace;padding:12px;border-radius:10px;border:1px solid #2c3a4d;background:#0b0f14;color:#e6edf3">
+        <button id="pwaKeyOk" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#3ddc97;color:#06210f;font-weight:700;font-size:16px">שמור</button>
+      </div></div>`;
+    document.body.appendChild(d);
+    document.getElementById('pwaKeyOk').onclick = () => {
+      const v = document.getElementById('pwaKeyIn').value.trim().toLowerCase();
+      if (!/^[0-9a-f]{64}$/.test(v)) { alert('המפתח צריך להיות 64 תווים (0-9, a-f)'); return; }
+      localStorage.setItem(TK, v); location.reload();
+    };
+  }
+
+  async function call(action, arg) {
+    const token = localStorage.getItem(TK);
+    if (!token) { keyPrompt(); throw new Error('נדרש מפתח גישה'); }
+    let j;
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token, action, arg, as: asUser() || undefined }) });
+      j = await r.json();
+    } catch (e) { throw new Error(navigator.onLine ? 'השרת לא זמין, נסה שוב' : 'אין חיבור לאינטרנט'); }
+    if (!j.ok) {
+      if (j.error === 'unauthorized') { localStorage.removeItem(TK); keyPrompt('המפתח לא התקבל. הדבק מפתח תקין.'); }
+      throw new Error(j.error || 'שגיאה');
+    }
+    if (action === 'getDashboardData') {
+      try { localStorage.setItem(CACHE(), JSON.stringify(j.result)); } catch (e) {}
+      userUi(j.result);
+    }
+    return j.result;
+  }
+
+  let first = true;
+  function makeRun(ok, fail) {
+    return new Proxy({}, { get(_, k) {
+      if (k === 'withSuccessHandler') return f => makeRun(f, fail);
+      if (k === 'withFailureHandler') return f => makeRun(ok, f);
+      return arg => {
+        // First dashboard load: draw the cached copy at once, then redraw with fresh data.
+        if (k === 'getDashboardData' && first) {
+          first = false;
+          const c = localStorage.getItem(CACHE());
+          if (c && ok) setTimeout(() => { try { ok(JSON.parse(c)); } catch (e) {} }, 0);
+        }
+        call(k, arg).then(r => ok && ok(r), e => { if (fail) fail(e); else console.error(e); });
+      };
+    }});
+  }
+  // Reduced report for pilot users; for the admin, a switcher between users.
+  function userUi(d) {
+    const lite = d.user && d.user.view === 'lite';
+    localStorage.setItem('longevity_view', lite ? 'lite' : 'full');
+    document.documentElement.classList.toggle('lite', lite);
+    const users = d.users || [];
+    let sw = document.getElementById('pwaUsers');
+    if (users.length < 2) { if (sw) sw.remove(); return; }
+    // In the page flow (not floating), so it never covers the page's own buttons; a list scales to many trainees.
+    if (!sw) { sw = document.createElement('label'); sw.id = 'pwaUsers'; document.body.prepend(sw); }
+    const cur = (d.user && d.user.id) || 'me';
+    sw.innerHTML = `<span>👤 מציג את</span><select>${users.map(u => `<option value="${u.id}"${u.id === cur ? ' selected' : ''}>${u.name}</option>`).join('')}</select>`;
+    sw.querySelector('select').onchange = e => {
+      const v = e.target.value;
+      if (v === 'me') localStorage.removeItem(AS); else localStorage.setItem(AS, v);
+      location.reload();
+    };
+  }
+  window.google = { script: { run: makeRun() } };
+  if ('serviceWorker' in navigator) {
+    // When a new version takes over, reload once so it shows right away (not on the open after next).
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}));
+    // Coming back to the app after a while counts as opening it: look for a new version then too.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+  }
+  if (window.__KEY_SAVED__) addEventListener('load', () => {
+    const t = document.createElement('div');
+    t.textContent = navigator.standalone ? 'המפתח נשמר ✓' : 'המפתח נשמר ✓  עכשיו: שתף ← הוסף למסך הבית';
+    t.style.cssText = 'position:fixed;top:12px;left:12px;right:12px;z-index:9998;background:#3ddc97;color:#06210f;font:600 15px system-ui;padding:12px 14px;border-radius:12px;text-align:center;direction:rtl';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 7000);
+  });
+})();
+</script>
+<style>
+html.lite #nLog, html.lite #nSheet, html.lite #s-age, html.lite #s-trends, html.lite #bench, html.lite #s-trainees, html.lite #nav a[href="#s-age"], html.lite #nav a[href="#s-trends"], html.lite #nav a[href="#s-trainees"] { display: none !important; }
+#pwaUsers { display: flex; align-items: center; justify-content: center; gap: 8px; direction: rtl; font: 500 12.5px Heebo, system-ui, sans-serif; color: var(--muted, #62666f);
+  padding: calc(6px + env(safe-area-inset-top)) 12px 6px; background: var(--panel, #f0f2ee); border-bottom: 1px solid var(--line, #e4e6e1); }
+#pwaUsers select { font: 600 13px Heebo, system-ui, sans-serif; color: var(--accent-ink, #fff); background: var(--accent, #4f6bed); border: 0; border-radius: 999px; padding: 5px 12px; }
+</style>
+<script>
+/* Shared logic: data prep and metrics. Included by Dashboard.html, Home.html, Coach.html and Habits.html; the Dashboard's drawing code lives in Dashboard.html. */
+/* ===================== data loading ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ===================== helpers ===================== */
+const num = v => { if (v === undefined || v === null || v === '') return NaN; const n = parseFloat(String(v).replace(/[^\d.\-]/g, '')); return n; };
+const ok = v => Number.isFinite(v);
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+const sd = a => { if (a.length < 2) return NaN; const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+const parseD = s => { const m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const fmtD = d => d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' });
+const r1 = v => Math.round(v * 10) / 10;
+const signed = (v, digits = 0) => { const f = digits ? r1(v) : Math.round(v); return `<bdi dir="ltr">${f > 0 ? '+' : ''}${f}</bdi>`; };
+const hm2min = s => { const m = String(s || '').match(/(\d{1,2}):(\d{2})/); if (!m) return NaN; let v = +m[1] * 60 + +m[2]; if (v < 12 * 60) v += 24 * 60; return v; }; // bedtime: after-midnight counts as late evening
+const min2hm = v => { v = Math.round(v) % (24 * 60); return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0'); };
+
+function spark(vals) {
+  vals = vals.filter(ok);
+  if (vals.length < 2) return '';
+  const w = 100, h = 28, mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
+  const pts = vals.map((v, i) => [i / (vals.length - 1) * w, h - 3 - (v - mn) / r * (h - 6)]);
+  const [lx, ly] = pts[pts.length - 1];
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--series-1)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${lx}" cy="${ly}" r="2.5" fill="var(--series-1)"/></svg>`;
+}
+
+const wakeMin = s => { const m = String(s || '').match(/(\d{1,2}):(\d{2})/); if (!m) return NaN; let v = +m[1] * 60 + +m[2]; if (v < 18 * 60) v += 24 * 60; return v; }; // wake time on the same axis as bed (minutes from the previous midnight)
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* profile tab: field | value. Recognised fields: sex (male/female), birth_year, birth_date (yyyy-mm-dd), age, height_cm */
+let PROFILE = {};
+function readProfile(rows) {
+  const p = {};
+  rows.forEach(r => { const k = String(r.field || '').trim().toLowerCase(); if (k) p[k] = String(r.value || '').trim(); });
+  let age = NaN;
+  const bd = parseD(p.birth_date);
+  if (bd) { const t = new Date(); age = t.getFullYear() - bd.getFullYear() - ((t.getMonth() < bd.getMonth() || (t.getMonth() === bd.getMonth() && t.getDate() < bd.getDate())) ? 1 : 0); }
+  else if (ok(num(p.birth_year))) age = new Date().getFullYear() - num(p.birth_year) - 0.5;
+  else if (ok(num(p.age))) age = num(p.age);
+  const s = (p.sex || '').toLowerCase();
+  const sex = /^(m|male|גבר|ז|זכר)$/.test(s) ? 'm' : /^(f|female|אישה|נ|נקבה)$/.test(s) ? 'f' : '';
+  return { age, sex, raw: p };
+}
+const yearsTxt = d => Math.abs(d) < 0.5 ? 'בערך שווה' : `${d < 0 ? 'צעיר' : 'מבוגר'} ב-${r1(Math.abs(d))} שנים`;
+const needAge = what => `<div class="empty">כדי לחשב ${what} צריך גיל: הוסף בלשונית <b>profile</b> בגיליון שורה <bdi dir="ltr">birth_year</bdi> עם שנת הלידה.</div>`;
+
+/* ===================== render ===================== */
+let D, daily, range = 30;
+/* shared by Dashboard and Home: parse the sheet rows into D / daily / PROFILE */
+function prepare(data) {
+  D = data;
+  daily = (data.daily || []).map(r => ({
+    date: parseD(r.date),
+    sleepScore: num(r.sleep_score), sleepH: num(r.sleep_hours),
+    hrv: num(r.hrv_last_night_ms), hrvWeek: num(r.hrv_weekly_avg_ms), hrvStatus: r.hrv_status,
+    rhr: num(r.resting_hr), stress: num(r.avg_stress), bb: num(r.body_battery_high), bbLow: num(r.body_battery_low),
+    steps: num(r.steps), mod: num(r.moderate_min), vig: num(r.vigorous_min),
+    bed: hm2min(r.sleep_start), wake: wakeMin(r.sleep_end),
+    deep: num(r.deep_min), rem: num(r.rem_min), light: num(r.light_min), awake: num(r.awake_min),
+    fitAge: num(r.fitness_age),
+  })).filter(r => r.date).sort((a, b) => a.date - b.date);
+  PROFILE = readProfile(data.profile || []);
+}
+
+/* baseline = days 8–67 before the latest day; recent = last 7 days */
+function windows(key) {
+  const n = daily.length;
+  const recent = daily.slice(Math.max(0, n - 7)).map(d => d[key]).filter(ok);
+  const base = daily.slice(Math.max(0, n - 67), Math.max(0, n - 7)).map(d => d[key]).filter(ok);
+  return { recent, base, bm: mean(base), bsd: sd(base), rm: mean(recent) };
+}
+const lastWith = key => { for (let i = daily.length - 1; i >= 0; i--) if (ok(daily[i][key])) return daily[i]; return null; };
+
+/* ---------- readiness ---------- */
+function readiness() {
+  const h = windows('hrv'), r = windows('rhr'), b = windows('bed');
+  const lastH = lastWith('hrv'), lastR = lastWith('rhr'), lastS = lastWith('sleepScore');
+  const zNight = lastH && ok(h.bsd) ? (lastH.hrv - h.bm) / h.bsd : 0;
+  const zWeek = ok(h.bsd) ? (h.rm - h.bm) / h.bsd : 0;
+  const rhrD = lastR ? lastR.rhr - r.bm : 0;
+  const sleep = lastS ? lastS.sleepScore : NaN;
+  let st, label;
+  if (zNight < -1.5 || rhrD > 5 || sleep < 55) { st = 'crit'; label = 'התאוששות נמוכה היום'; }
+  else if (zWeek < -0.5 || zNight < -1 || rhrD > 3 || sleep < 70) { st = 'warn'; label = 'מוכנות חלקית'; }
+  else { st = 'good'; label = 'מוכן לעומס'; }
+  // How the person says they feel today outranks the sensors when it is worse than they suggest.
+  const feel = todayFeel();
+  if (feel) {
+    const sick = feel.tags.includes('חולה');
+    if (sick || feel.v <= 2) { st = 'crit'; label = sick ? 'הגוף בהחלמה' : 'יום להתאושש'; }
+    else if (feel.v === 3 && st === 'good') { st = 'warn'; label = 'מוכנות חלקית'; }
+  }
+  const plan = dailyPlan(st, feel, lastS);
+  const action = 'פעולה להיום: ' + plan.title;
+  const parts = [];
+  if (feel) parts.push(`דיווחת היום: ${FEEL_LABELS[feel.v - 1] || ''}${feel.tags.length ? (ok(feel.v) ? ' · ' : '') + feel.tags.join(', ') : ''}.`);
+  if (lastH) parts.push(`HRV הלילה ${lastH.hrv} ms, ממוצע 7 ימים ${Math.round(h.rm)} מול Baseline של ${Math.round(h.bm)} (${signed(h.rm - h.bm)}).`);
+  if (lastR) parts.push(`דופק במנוחה ${lastR.rhr} (${signed(rhrD)} מהרגיל).`);
+  if (ok(sleep)) parts.push(`ציון שינה ${sleep}.`);
+  const lateBed = ok(b.rm) && ok(b.bm) && b.rm - b.bm > 20 ? { avg: b.rm, by: b.rm - b.bm } : null;
+  if (lateBed) parts.push(`שים לב: בשבוע האחרון נרדמת בממוצע ב-${min2hm(lateBed.avg)}, כ-${Math.round(lateBed.by)} דקות מאוחר מהרגיל שלך.`);
+  // 0–100 readiness estimate: HRV vs baseline (night + week), resting HR drift, sleep score. Same inputs as the status above.
+  let score = 72 + 8 * clamp(zNight, -3, 2) + 6 * clamp(zWeek, -3, 2) - 2.5 * clamp(rhrD, -4, 12) + (ok(sleep) ? 0.35 * (sleep - 75) : 0);
+  score = Math.round(clamp(score, st === 'good' ? 67 : 0, st === 'crit' ? 44 : st === 'warn' ? 66 : 100));
+  return { st, label, action, plan, parts, score, lateBed, h, r, lastH, lastR, rhrD, feel };
+}
+
+/* ---------- how I feel (one tap on Home; stored in the checkin tab as feel_1_5 / feel_tags) ---------- */
+const FEEL_FACES = ['😣', '😕', '😐', '🙂', '😄'];
+const FEEL_LABELS = ['ממש לא טוב', 'לא משהו', 'בסדר', 'טוב', 'מצוין'];
+const FEEL_TAGS = ['עייפות', 'כאב שרירים', 'סטרס', 'חולה'];
+/* ===================== virtual coach (shared by Coach, Home and the Dashboard's trainee cards) =====================
+   c = { plan, checkins, weekly, daily, activities, body } as rows from the trainee's sheet.
+   A day counts as "moved" if the check-in says so, or Garmin logged ≥10 minutes of activity that day. */
+const YES = v => /^(כן|yes|true|1)$/i.test(String(v == null ? '' : v).trim());
+const NO = v => /^(לא|no|false|0)$/i.test(String(v == null ? '' : v).trim());
+const sundayOf = (d = new Date()) => { const x = new Date(d); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - x.getDay()); return x; };
+function coachStats(c, now = new Date()) {
+  const plan = c.plan || {}, goal = num(plan.days_goal);
+  const day = {};
+  const get = k => day[k] || (day[k] = { moved: false, min: 0, garminMin: 0, ci: null });
+  (c.activities || []).forEach(a => { const k = String(a.date).slice(0, 10), m = num(a.duration_min); if (ok(m)) get(k).garminMin += m; });
+  (c.checkins || []).forEach(r => { const k = String(r.date).slice(0, 10); if (k) get(k).ci = r; });
+  Object.values(day).forEach(v => {
+    const ciMin = v.ci && YES(v.ci.moved) ? num(v.ci.minutes) : NaN;
+    v.moved = (v.ci && YES(v.ci.moved)) || v.garminMin >= 10;
+    v.min = Math.max(ok(ciMin) ? ciMin : 0, v.garminMin);
+  });
+  const today = localDay(now), back = n => { const x = new Date(now); x.setDate(x.getDate() - n); return localDay(x); };
+  const at = k => day[k] || { moved: false, min: 0, ci: null };
+  const last = n => Array.from({ length: n }, (_, i) => back(n - 1 - i)); // oldest → today
+  const ws = localDay(sundayOf(now));
+  const week = Array.from({ length: 7 }, (_, i) => { const x = sundayOf(now); x.setDate(x.getDate() + i); const k = localDay(x); return { k, future: k > today, ...at(k) }; });
+  const moved7 = last(7).filter(k => at(k).moved).length, moved14 = last(14).filter(k => at(k).moved).length;
+  const minutes7 = last(7).reduce((s, k) => s + at(k).min, 0);
+  // "never miss twice": count back over the days before today (today is still open)
+  let missRun = 0; for (let i = 1; i <= 30 && !at(back(i)).moved; i++) missRun++;
+  const comebacks = last(29).slice(0, -1).filter((k, i, a) => i > 0 && at(k).moved && !at(a[i - 1]).moved).length;
+  const doubles = last(29).slice(0, -1).filter((k, i, a) => i > 0 && !at(k).moved && !at(a[i - 1]).moved).length;
+  // energy / mood: after − before, on days that had movement and both ratings
+  const pairs = (from, to, a, b) => (c.checkins || []).filter(r => { const k = String(r.date).slice(0, 10); return k >= from && k <= to && YES(r.moved); })
+    .map(r => num(r[b]) - num(r[a])).filter(ok);
+  const e30 = pairs(back(29), today, 'energy_before', 'energy_after'), m30 = pairs(back(29), today, 'mood_before', 'mood_after');
+  const eRecent = pairs(back(6), today, 'energy_before', 'energy_after'), ePrior = pairs(back(34), back(7), 'energy_before', 'energy_after');
+  const ciDates = (c.checkins || []).map(r => String(r.date).slice(0, 10)).filter(Boolean).sort();
+  const lastCi = ciDates[ciDates.length - 1];
+  const daysSinceCi = lastCi ? Math.round((parseD(today) - parseD(lastCi)) / 864e5) : Infinity;
+  const weekly = (c.weekly || []).filter(w => w.week_start).sort((a, b) => String(a.week_start) < String(b.week_start) ? -1 : 1);
+  const conf = weekly.map(w => ({ week: String(w.week_start).slice(0, 10), v: num(w.confidence_0_10), imp: num(w.importance_0_10) })).filter(x => ok(x.v));
+  const confDrop = conf.length >= 2 ? conf[conf.length - 1].v - conf[conf.length - 2].v : NaN;
+  const d7 = (c.daily || []).filter(r => String(r.date).slice(0, 10) >= back(6));
+  const steps7 = mean(d7.map(r => num(r.steps)).filter(ok)), sleep7 = mean(d7.map(r => num(r.sleep_hours)).filter(ok));
+  const wByWeek = {};
+  (c.body || []).forEach(r => { const w = num(r.weight_kg); if (!ok(w) || w <= 0) return; const k = localDay(sundayOf(parseD(r.date))); (wByWeek[k] = wByWeek[k] || []).push(w); });
+  const weights = Object.keys(wByWeek).sort().slice(-6).map(k => ({ week: k, avg: r1(mean(wByWeek[k])) }));
+  // steps vs plan.steps_goal (Garmin), exercise snacks vs plan.snacks_goal (check-in; "3+" counts as 3)
+  const stepsGoal = num(plan.steps_goal), snacksGoal = num(plan.snacks_goal);
+  const stepsBy = {}; (c.daily || []).forEach(r => { const v = num(r.steps); if (ok(v)) stepsBy[String(r.date).slice(0, 10)] = v; });
+  const overGoal = keys => keys.filter(k => ok(stepsBy[k]) && stepsBy[k] >= stepsGoal).length;
+  const weekSoFar = week.filter(d => !d.future).map(d => d.k);
+  const snacksOf = k => { const r = at(k).ci; return r ? num(r.exercise_snacks) : NaN; };
+  const snacks7 = last(7).map(snacksOf).filter(ok);
+  const alerts = [];
+  if (missRun >= 2) alerts.push(`${missRun} ימים ברצף בלי תנועה`);
+  if (ok(confDrop) && confDrop <= -2) alerts.push(`הביטחון ירד ב-${-confDrop} (${conf[conf.length - 2].v}→${conf[conf.length - 1].v})`);
+  if (eRecent.length >= 2 && ePrior.length >= 2 && mean(eRecent) <= mean(ePrior) - 1) alerts.push(`השיפור באנרגיה אחרי תנועה ירד (${r1(mean(ePrior))}→${r1(mean(eRecent))})`);
+  if (daysSinceCi >= 3) alerts.push(lastCi ? `${daysSinceCi} ימים בלי צ'ק-אין` : 'עוד אין צ\'ק-אין');
+  return {
+    plan, goal, today, weekStart: ws, week, moved7, moved14, minutes7, missRun, comebacks, doubles,
+    movedToday: at(today).moved, todayCheckin: at(today).ci, strip: last(14).map(k => ({ k, ...at(k) })),
+    energy: { avg: mean(e30), n: e30.length }, mood: { avg: mean(m30), n: m30.length },
+    daysSinceCi, lastCi, weekly, conf, thisWeekly: weekly.find(w => String(w.week_start).slice(0, 10) === ws) || null,
+    steps7, sleep7, weights, alerts,
+    stepsGoal, stepsDaysWeek: ok(stepsGoal) ? overGoal(weekSoFar) : NaN, stepsDays7: ok(stepsGoal) ? overGoal(last(7)) : NaN,
+    // today is still open: it joins the count (and the denominator) only once the goal is reached
+    stepsDaysWeekOf: weekSoFar.filter(k => k !== today || (ok(stepsBy[k]) && stepsBy[k] >= stepsGoal)).length,
+    stepsDays7Of: last(7).filter(k => k !== today || (ok(stepsBy[k]) && stepsBy[k] >= stepsGoal)).length,
+    snacksGoal, snacksToday: snacksOf(today), snacksAvg7: mean(snacks7), snacksN7: snacks7.length,
+    age80: String(plan.age80_goal || '').trim(),
+  };
+}
+
+function localDay(d = new Date()) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
+function todayFeel() {
+  const row = (D.checkin || []).find(r => String(r.date).slice(0, 10) === localDay());
+  if (!row) return null;
+  const v = num(row.feel_1_5), tags = String(row.feel_tags || '').split(',').map(s => s.trim()).filter(Boolean);
+  return ok(v) || tags.length ? { v, tags } : null;
+}
+
+/* ---------- today's recommendation: one plain sentence, and the reasons behind it ---------- */
+function dailyPlan(st, feel, lastS) {
+  const tags = feel ? feel.tags : [], why = [];
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  let hardY = false;
+  try { const hm = hrMax(); hardY = (D.activities || []).some(a => { const d = parseD(a.date); return d && d.toDateString() === y.toDateString() && classify(a, hm) === 'hard'; }); } catch (e) {}
+  const sh = lastS ? lastS.sleepH : NaN;
+  if (ok(sh) && sh < 6.5) why.push(`הלילה ישנת ${r1(sh)} שעות בלבד`);
+  if (hardY) why.push('אתמול היה אימון עצים, והגוף עוד בונה ממנו');
+  if (tags.includes('עייפות')) why.push('דיווחת על עייפות');
+  if (tags.includes('סטרס')) why.push('סטרס מוריד HRV, ותנועה קלה בחוץ עוזרת להוריד אותו');
+  if (tags.includes('מחזור')) why.push('בימים הראשונים של המחזור HRV נמוך יותר באופן טבעי, אז לא להיבהל מהמספר');
+  let title;
+  if (tags.includes('חולה')) title = 'היום בלי אימון: שתייה, שינה, ולכל היותר הליכה קלה.';
+  else if (st === 'crit') title = 'יום התאוששות: הליכה של 20–30 דקות ומתיחות, ולישון מוקדם.';
+  else if (st === 'warn') title = 'אימון קל: 30–45 דקות בקצב שאפשר לדבר בו (Zone 2).';
+  else if (hardY || tags.includes('כאב שרירים')) title = 'יום טוב לאימון, רק לא עצים: Zone 2 ארוך, או כוח לשרירים אחרים.';
+  else title = 'יום טוב לאימון איכות: אינטרוולים או כוח כבד.';
+  return { title, why };
+}
+
+/* ---------- activities and personal targets ---------- */
+function dedupeActivities(list) {
+  const out = [];
+  list.forEach(a => {
+    const dup = out.find(b => b.date === a.date && b.type === a.type && Math.abs(hm2min(b.start_time) - hm2min(a.start_time)) <= 5);
+    if (!dup) out.push(a);
+  });
+  return out;
+}
+/* personal targets from the profile tab (field | value), with the guideline defaults */
+const stepsGoal = () => { // profile.steps_goal, else a trainee's plan.steps_goal, else the 8,000 guideline
+  for (const v of [num(PROFILE.raw && PROFILE.raw.steps_goal), num(D && D.coach && D.coach.plan && D.coach.plan.steps_goal)]) if (ok(v) && v > 0) return v;
+  return 8000;
+};
+const bedTarget = () => hm2min(PROFILE.raw && PROFILE.raw.bedtime_target); // NaN when not set
+
+/* goals by horizon, for everyone (owner, pilots, trainees): the profile tab's goal_short, goal_medium, goal_long
+   (age80_goal counts as the long term); a trainee's plan tab can hold the same fields. */
+function goalTiers(profileRaw, plan) {
+  const v = x => String(x == null ? '' : x).trim(), P = profileRaw || {}, L = plan || {};
+  return [
+    { k: 'short', name: 'טווח קצר', when: 'השבוע–החודש', text: v(P.goal_short) || v(L.goal_short) },
+    { k: 'medium', name: 'טווח בינוני', when: '3–12 חודשים', text: v(P.goal_medium) || v(L.goal_medium) },
+    { k: 'long', name: 'טווח ארוך', when: 'גיל 80', text: v(P.goal_long) || v(P.age80_goal) || v(L.goal_long) || v(L.age80_goal) },
+  ];
+}
+/* live status of measurable short-term goals. spec = the profile's goal_short_track, comma separated:
+   hrv (7-day HRV inside your normal range), protein [g] (daily average, default 1.6 g/kg), sleep_score [n] (7-night average, default 80),
+   workouts [n] (this week from Sunday, default 5), steps [n] (7-day average, default the steps goal). Needs prepare() first. */
+function goalTrack(spec) {
+  const s = String(spec || '').toLowerCase(), out = [];
+  if (!s.trim() || !daily || !daily.length) return out;
+  const asked = re => { const m = s.match(re); return m ? (m[1] !== undefined ? num(m[1]) : NaN) : null; }; // null: not tracked, NaN: default target
+  const end = daily[daily.length - 1].date, from = new Date(end); from.setDate(from.getDate() - 6);
+  const last7 = daily.filter(d => d.date >= from), avg = k => mean(last7.map(d => d[k]).filter(ok));
+  const row = (name, val, goal, pct, note) => out.push({ name, val, goal, pct: ok(pct) ? clamp(pct, 0, 100) : 0, done: ok(pct) && pct >= 100, note });
+  if (asked(/\bhrv\b/) !== null) {
+    const w = windows('hrv');
+    if (ok(w.rm) && ok(w.bsd) && w.bsd > 0) {
+      const lo = w.bm - w.bsd, hi = w.bm + w.bsd, gap = w.rm < lo ? lo - w.rm : w.rm > hi ? w.rm - hi : 0;
+      row('HRV מאוזן', `${gap && gap < 1 ? w.rm.toFixed(1) : Math.round(w.rm)} ms`, `טווח ${Math.round(lo)}–${Math.round(hi)}`, gap ? 100 - gap / w.bsd * 100 : 100,
+        !gap ? 'ממוצע 7 ימים בתוך הטווח הרגיל שלך' : w.rm < lo ? 'נמוך מהרגיל: יותר שינה והתאוששות' : 'גבוה מהרגיל שלך');
+    } else row('HRV מאוזן', '–', '', NaN, 'צריך עוד לילות כדי לקבוע את הטווח הרגיל');
+  }
+  const pr = asked(/protein\s*(\d+)?/);
+  if (pr !== null) {
+    const ws = (D.body || []).map(b => num(b.weight_kg)).filter(v => ok(v) && v > 0), wkg = ws.length ? ws[ws.length - 1] : NaN;
+    const tgt = ok(pr) ? pr : ok(wkg) ? Math.round(wkg * 1.6) : 120;
+    const days = Object.values(mealDays()).filter(d => d.date >= from && d.date <= end), a = mean(days.map(d => d.protein));
+    row('חלבון ביום', ok(a) ? `${Math.round(a)} ג'` : 'אין רישום', `יעד ${tgt}`, a / tgt * 100, days.length ? `ממוצע של ${days.length} ימים עם רישום` : 'רושמים ארוחות כדי למדוד');
+  }
+  const sl = asked(/sleep(?:_score)?\s*(\d+)?/);
+  if (sl !== null) { const t = ok(sl) ? sl : 80, a = avg('sleepScore'); row('ציון שינה', ok(a) ? String(Math.round(a)) : '–', `ממוצע ${t}+`, a / t * 100, 'ממוצע 7 הלילות האחרונים'); }
+  const wo = asked(/workouts?\s*(\d+)?/);
+  if (wo !== null) {
+    const t = ok(wo) ? wo : 5, ws0 = weekStart(new Date()), n = dedupeActivities((D.activities || []).map(a => ({ ...a, d: parseD(a.date) }))
+      .filter(a => a.d && a.d >= ws0 && num(a.duration_min) >= 10)).length;
+    row('אימונים השבוע', `${n} מתוך ${t}`, '', n / t * 100, 'מיום ראשון, אימונים של 10 דקות ומעלה');
+  }
+  const st = asked(/steps\s*(\d+)?/);
+  if (st !== null) { const t = ok(st) ? st : stepsGoal(), a = avg('steps'); row('צעדים ביום', ok(a) ? Math.round(a).toLocaleString('he-IL') : '–', `יעד ${t.toLocaleString('he-IL')}`, a / t * 100, 'ממוצע 7 ימים'); }
+  return out;
+}
+
+/* the three tiers as cards (styles in Theme); '' when none is set. empty: what an unset tier says; track: goalTrack() rows, shown in the short term */
+function goalsHTML(tiers, empty = 'עוד לא הוגדר', track = []) {
+  if (!tiers.some(t => t.text) && !track.length) return '';
+  const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rows = track.length ? `<div class="gtr">${track.map(r => `<div class="gr${r.done ? ' done' : ''}"><span>${r.name}</span><b><bdi>${e(r.val)}</bdi></b><em>${r.done ? '✓ ' : ''}${e(r.goal)}</em>
+    <i style="--w:${Math.round(r.pct)}%"></i><small>${e(r.note || '')}</small></div>`).join('')}<div class="gsum">${track.filter(r => r.done).length} מתוך ${track.length} במסלול</div></div>` : '';
+  return `<div class="goals">${tiers.map(t => `<div class="gl ${t.k}${t.text || (t.k === 'short' && rows) ? '' : ' none'}"><div class="kicker">${t.name} · ${t.when}</div><div class="t">${e(t.text || (t.k === 'short' && rows ? '' : empty))}</div>${t.k === 'short' ? rows : ''}</div>`).join('')}</div>`;
+}
+
+/* rolling mean over n days (trend charts) */
+function rolling(arr, n) { return arr.map((_, i) => { const s = arr.slice(Math.max(0, i - n + 1), i + 1).filter(ok); return s.length >= Math.min(3, n) ? mean(s) : NaN; }); }
+
+/* ---------- fitness tests ---------- */
+const BENCH = [
+  ['vo2max', 'VO2max (ריצה)', ''], ['vo2max_cycling', 'VO2max (רכיבה)', ''],
+  ['grip_left_kg', 'אחיזה שמאל', 'ק"ג'], ['grip_right_kg', 'אחיזה ימין', 'ק"ג'],
+  ['dead_hang_sec', 'תלייה ממתח', 'שנ\''], ['pushups_max', 'שכיבות סמיכה', ''],
+  ['sit_to_stand_30s', 'קימה מכיסא (30 שנ\')', ''], ['air_squats_2min', 'סקוואט (2 דק\')', ''],
+  ['plank_sec', 'פלאנק', 'שנ\''], ['single_leg_balance_sec', 'רגל אחת, עיניים עצומות', 'שנ\''],
+  ['sitting_rising_score', 'Sitting-Rising', '/10'], ['farmer_carry_sec', 'Farmer Carry', 'שנ\''],
+  ['cooper_12min_m', 'מבחן קופר', 'מ\''],
+];
+
+/* ---------- labs ---------- */
+const LAB_GROUPS = [
+  ['מטבולי', ['HbA1c', 'Glucose (fasting)']],
+  ['שומנים ולב', ['LDL', 'HDL', 'Triglycerides', 'Non-HDL Cholesterol', 'Lp(a)', 'ApoB']],
+  ['כליות', ['Creatinine', 'eGFR', 'Urea', 'Urine Albumin/Creatinine Ratio']],
+  ['כבד', ['ALT', 'AST', 'GGT', 'Alkaline Phosphatase']],
+  ['דם וברזל', ['Hemoglobin', 'RDW', 'WBC', 'Platelets', 'Ferritin']],
+  ['הורמונים', ['Testosterone Total', 'TSH', 'PSA']],
+];
+const WANTED = [['hs-CRP', 'דלקת. הערך האחרון שחסר לחישוב גיל ביולוגי (PhenoAge)'], ['ApoB', 'סיכון לבבי, חשוב במיוחד עם Lp(a) מוגבר'], ['Insulin', 'רגישות לאינסולין'], ['Vitamin D', ''], ['B12', ''], ['SHBG', 'לפרש את הטסטוסטרון']];
+function rangeStatus(v, ref) {
+  ref = String(ref || '').trim(); let m;
+  if (!ok(v) || !ref) return 'na';
+  if ((m = ref.match(/^([\d.]+)\s*-\s*([\d.]+)$/))) return v < +m[1] ? 'lo' : v > +m[2] ? 'hi' : 'ok';
+  if ((m = ref.match(/^<\s*([\d.]+)$/))) return v >= +m[1] ? 'hi' : 'ok';
+  if ((m = ref.match(/^>\s*([\d.]+)$/))) return v <= +m[1] ? 'lo' : 'ok';
+  return 'na';
+}
+
+/* ===================== biological age & VO2max ===================== */
+/* FRIEND registry, treadmill VO2max (ml/kg/min) percentiles by age decade (Kaminsky et al., Mayo Clin Proc 2015). */
+const VO2_PCT = [10, 25, 50, 75, 90, 95];
+const VO2_NORMS = {
+  m: { 20: [32.1, 40.1, 48.0, 55.2, 61.8, 66.3], 30: [30.2, 35.9, 42.4, 49.2, 56.5, 59.8], 40: [26.8, 31.9, 37.8, 45.0, 52.1, 55.6],
+       50: [22.8, 27.1, 32.6, 39.7, 45.6, 50.7], 60: [20.8, 23.7, 28.2, 34.5, 40.3, 43.0], 70: [18.4, 20.4, 24.4, 30.4, 36.6, 39.7] },
+  f: { 20: [25.3, 30.5, 37.6, 44.7, 51.3, 56.0], 30: [21.1, 25.3, 30.2, 36.1, 41.4, 45.8], 40: [18.6, 22.1, 26.7, 32.4, 38.4, 41.7],
+       50: [17.3, 19.9, 23.4, 27.6, 32.0, 35.9], 60: [15.5, 17.2, 20.0, 23.8, 27.0, 29.4], 70: [14.0, 15.6, 18.3, 20.8, 23.1, 24.1] },
+};
+const decade = age => clamp(Math.floor(age / 10) * 10, 20, 70);
+function vo2Percentile(v, age, sex) {
+  const t = VO2_NORMS[sex][decade(age)];
+  if (v <= t[0]) return { p: 10, txt: 'מתחת ל-10' };
+  if (v >= t[5]) return { p: 97, txt: 'מעל 95' };
+  for (let i = 1; i < t.length; i++) if (v <= t[i]) { const p = VO2_PCT[i - 1] + (v - t[i - 1]) / (t[i] - t[i - 1]) * (VO2_PCT[i] - VO2_PCT[i - 1]); return { p, txt: String(Math.round(p)) }; }
+}
+/* "VO2max age": the age at which your value is the median (50th percentile) */
+function vo2Age(v, sex) {
+  const pts = Object.entries(VO2_NORMS[sex]).map(([d, t]) => [+d + 5, t[2]]);
+  if (v >= pts[0][1]) return { v: 25, txt: 'מתחת ל-25' };
+  if (v <= pts[pts.length - 1][1]) return { v: 75, txt: 'מעל 75' };
+  for (let i = 1; i < pts.length; i++) if (v >= pts[i][1]) { const a = pts[i - 1][0] + (pts[i - 1][1] - v) / (pts[i - 1][1] - pts[i][1]) * 10; return { v: a, txt: String(Math.round(a)) }; }
+}
+
+/* Levine PhenoAge (Aging 2018): 9 blood markers + age. Units converted to the paper's (g/L, µmol/L, mmol/L, mg/dL CRP). */
+function latestLab(re) {
+  const rows = (D.labs || []).filter(r => re.test(r.test) && ok(num(r.value))).map(r => ({ ...r, d: parseD(r.date), v: num(r.value) })).filter(r => r.d).sort((a, b) => a.d - b.d);
+  return rows.length ? rows[rows.length - 1] : null;
+}
+const PHENO_INPUTS = [
+  ['alb', 'Albumin', /^albumin$/i], ['cr', 'Creatinine', /^creatinine$/i], ['glu', 'Glucose', /glucose/i],
+  ['crp', 'hs-CRP', /crp/i], ['lym', 'Lymphocytes %', /lymphocytes\s*%/i], ['mcv', 'MCV', /^mcv$/i],
+  ['rdw', 'RDW', /^rdw/i], ['alp', 'Alkaline Phosphatase', /alkaline phosphatase|^alp$/i], ['wbc', 'WBC', /^wbc$/i],
+];
+function phenoAge(x, age) {
+  const xb = -19.907 - 0.0336 * x.alb * 10 + 0.0095 * x.cr * 88.42 + 0.1953 * x.glu / 18.016 + 0.0954 * Math.log(x.crp / 10)
+    - 0.0120 * x.lym + 0.0268 * x.mcv + 0.3306 * x.rdw + 0.00188 * x.alp + 0.0554 * x.wbc + 0.0804 * age;
+  const M = 1 - Math.exp(-Math.exp(xb) * (Math.exp(120 * 0.0076927) - 1) / 0.0076927);
+  return 141.50225 + Math.log(-0.00553 * Math.log(1 - M)) / 0.090165;
+}
+
+
+/* ===================== training: zones, volume, load ===================== */
+const ZONE_KEYS = [
+  { key: 'easy', name: 'קל / Zone 2', color: 'var(--c-easy)' },
+  { key: 'mod', name: 'בינוני / Zone 3', color: 'var(--c-mod)' },
+  { key: 'hard', name: 'עצים / Zone 4–5', color: 'var(--c-hard)' },
+  { key: 'str', name: 'כוח ופילאטיס', color: 'var(--c-str)' },
+];
+function hrMax() {
+  const seen = Math.max(0, ...(D.activities || []).map(a => num(a.max_hr)).filter(ok));
+  const tanaka = ok(PROFILE.age) ? 208 - 0.7 * PROFILE.age : 0;
+  return Math.max(seen, tanaka) || 180;
+}
+function classify(a, hm) {
+  if (/strength|pilates|yoga|mobility/.test(a.type)) return 'str';
+  if (/hiit|interval/.test(a.type)) return 'hard'; // rests pull the average HR down, so classify by type
+  const p = num(a.avg_hr) / hm;
+  if (!ok(p)) return 'easy';
+  return p < 0.75 ? 'easy' : p < 0.85 ? 'mod' : 'hard';
+}
+function weekStart(d) { const s = new Date(d); s.setDate(s.getDate() - s.getDay()); s.setHours(0, 0, 0, 0); return s; } // weeks start on Sunday
+
+/* sleep regularity index over consecutive nights */
+function sri(days) {
+  const nights = days.map(d => ok(d.bed) && ok(d.wake) && d.wake > d.bed ? [d.bed - 720, d.wake - 720] : null); // minutes from noon of the previous day
+  let same = 0, tot = 0;
+  for (let i = 1; i < nights.length; i++) {
+    const a = nights[i - 1], b = nights[i];
+    if (!a || !b || (days[i].date - days[i - 1].date) > 864e5 * 1.5) continue;
+    for (let m = 0; m < 1440; m += 5) { const sa = m >= a[0] && m < a[1], sb = m >= b[0] && m < b[1]; same += sa === sb ? 1 : 0; tot++; }
+  }
+  return tot ? { v: 200 * same / tot - 100, pairs: tot / 288 } : null;
+}
+
+/* ===================== nutrition ===================== */
+/* meal time in minutes from that day's midnight; only 00:00–03:59 counts as the night after (same axis as bedtime) */
+const mealMin = s => { const m = String(s || '').match(/(\d{1,2}):(\d{2})/); if (!m) return NaN; const v = +m[1] * 60 + +m[2]; return v < 4 * 60 ? v + 24 * 60 : v; };
+const nightAfter = d => daily.find(x => Math.round((x.date - d) / 864e5) === 1) || null; // the daily row whose sleep started that evening
+function mealDays() { // per-day totals from the meals tab
+  const by = {};
+  (D.meals || []).forEach(m => {
+    const d = parseD(m.date); if (!d) return;
+    const k = d.toDateString(), o = by[k] = by[k] || { date: d, protein: 0, fiber: 0, kcal: 0, upfKcal: 0, plants: new Set(), last: NaN, n: 0, fish: 0, alc: 0 };
+    const kc = num(m.kcal) || 0;
+    o.protein += num(m.protein_g) || 0; o.fiber += num(m.fiber_g) || 0; o.kcal += kc; o.upfKcal += kc * (num(m.upf_pct) || 0) / 100; o.n++;
+    o.fish += num(m.omega3_fish) || 0; o.alc += num(m.alcohol_drinks) || 0;
+    String(m.plants || '').split(',').map(s => s.trim()).filter(Boolean).forEach(p => o.plants.add(p));
+    const t = mealMin(m.time);
+    if (ok(t) && (!ok(o.last) || t > o.last)) o.last = t;
+  });
+  return by;
+}
+
+/* ===================== n-of-1: what moves your numbers ===================== */
+function compare(pairs) { // pairs: [{g: true|false, v: number}]
+  const a = pairs.filter(p => p.g && ok(p.v)).map(p => p.v), b = pairs.filter(p => !p.g && ok(p.v)).map(p => p.v);
+  if (a.length < 4 || b.length < 4) return { enough: false, na: a.length, nb: b.length };
+  const ma = mean(a), mb = mean(b), sp = Math.sqrt(((a.length - 1) * sd(a) ** 2 + (b.length - 1) * sd(b) ** 2) / (a.length + b.length - 2));
+  return { enough: true, ma, mb, na: a.length, nb: b.length, d: sp ? (ma - mb) / sp : 0 };
+}
+
+/* ===================== habits to break (pilot: quitting smoking). Shared by Habits, Home and the Dashboard's trainee cards =====================
+   Health framing only: nothing here counts money. Input: { profile, log, daily, activities, body, benchmarks } as raw sheet rows. */
+const HABIT_TRIGGERS = ['קפה', 'אחרי אוכל', 'סטרס', 'אלכוהול', 'נהיגה', 'הפסקה בעבודה', 'חברים מעשנים', 'שעמום'];
+const HABIT_PHASES = ['שבוע מיפוי', 'הכנה', 'הפסקה · שבועות 1–4', 'שימור'];
+const HABIT_SLIP_MSG = 'מעידה אחת לא מוחקת את מה שבנית. הכלל שלנו: לא מפספסים פעמיים. היום חוזרים ל-0, ומחר הוא יום 1. מה היה הטריגר, ואיזו תוכנית אם-אז נפעיל בפעם הבאה?';
+const isYesV = v => /^(yes|y|כן|true|1)$/i.test(String(v == null ? '' : v).trim());
+const isoK = v => { const m = String(v == null ? '' : v).match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : ''; };
+const addDaysK = (k, n) => { const d = parseD(k); d.setDate(d.getDate() + n); return localDay(d); };
+const daysBetweenK = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+
+/* runs at a steady pace: Garmin runs (not trail) whose average pace is within ±5% of the median pace of the runs before the quit date */
+function steadyRunHR(acts, quit) {
+  const runs = (acts || []).map(a => ({ k: isoK(a.date), km: num(a.distance_km), min: num(a.duration_min), hr: num(a.avg_hr), t: String(a.type || '').toLowerCase() }))
+    .filter(a => a.k && /run/.test(a.t) && !/trail/.test(a.t) && a.km >= 1 && ok(a.min) && ok(a.hr) && a.hr > 0)
+    .map(a => ({ ...a, pace: a.min / a.km }));
+  const pre = runs.filter(a => a.k < quit), post = runs.filter(a => a.k >= quit);
+  const c = median(pre.map(a => a.pace));
+  if (!ok(c)) return { nB: 0, nA: 0, before: NaN, after: NaN, pace: NaN };
+  const near = a => Math.abs(a.pace - c) / c <= 0.05;
+  const b = pre.filter(near).map(a => a.hr), af = post.filter(near).map(a => a.hr);
+  return { before: mean(b), after: mean(af), nB: b.length, nA: af.length, pace: c };
+}
+
+function habitStats(h, now = new Date()) {
+  const p = h.profile || {}, today = localDay(now), yest = addDaysK(today, -1);
+  const start = isoK(p.start_date), quit = isoK(p.quit_date);
+  const log = (h.log || []).map(r => ({
+    k: isoK(r.date), cigs: num(r.cigarettes), urges: num(r.urges_resisted), conf: num(r.confidence_0_10), craving: num(r.craving_0_10),
+    trig: String(r.triggers || '').split(/[,،]/).map(s => s.trim()).filter(Boolean), ifthen: isYesV(r.ifthen_used), note: r.note || '', raw: r,
+  })).filter(r => r.k && r.k <= today).sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
+  const byDay = {}; log.forEach(r => { byDay[r.k] = r; });
+  const quitOn = !!quit && today >= quit;
+
+  // phase: mapping week (7 days from start) -> preparation -> quit weeks 1-4 -> maintenance
+  const phase = quitOn ? (daysBetweenK(quit, today) < 28 ? 2 : 3) : (start && today >= start && daysBetweenK(start, today) >= 7 ? 1 : 0);
+  const quitWeek = quitOn ? Math.floor(daysBetweenK(quit, today) / 7) + 1 : 0;
+  const daysToQuit = quit && !quitOn ? daysBetweenK(today, quit) : NaN;
+
+  // smoke-free counter: from the quit date; a slip starts it again from the next day (no failure language anywhere)
+  const slipDays = log.filter(r => quitOn && r.k >= quit && r.cigs > 0).map(r => r.k);
+  const lastSlip = slipDays.length ? slipDays[slipDays.length - 1] : '';
+  const freeFrom = quitOn ? (lastSlip ? addDaysK(lastSlip, 1) : quit) : '';
+  const freeDays = quitOn ? Math.max(0, daysBetweenK(freeFrom, today)) : NaN;
+  const daysSinceQuit = quitOn ? daysBetweenK(quit, today) + 1 : 0;
+  const freeLogged = quitOn ? log.filter(r => r.k >= quit && r.cigs === 0).length : 0;
+  const slipToday = quitOn && !!byDay[today] && byDay[today].cigs > 0;
+  const slipYesterday = quitOn && yest >= quit && !!byDay[yest] && byDay[yest].cigs > 0;
+
+  // the week (last 7 days)
+  const wk = log.filter(r => r.k > addDaysK(today, -7));
+  const urges7 = wk.reduce((s, r) => s + (ok(r.urges) ? r.urges : 0), 0);
+  const cigs7 = wk.filter(r => ok(r.cigs));
+  const ifthen7 = wk.filter(r => r.ifthen).length;
+
+  // confidence and its trend (latest vs the entries of the 7 days before it)
+  const confs = log.filter(r => ok(r.conf));
+  const confLast = confs.length ? confs[confs.length - 1] : null;
+  const confPrev = confLast ? confs.filter(r => r.k < confLast.k && r.k >= addDaysK(confLast.k, -7)).map(r => r.conf) : [];
+  const confTrend = confLast && confPrev.length ? confLast.conf - mean(confPrev) : NaN;
+  const confDrop = confLast && confPrev.length ? confLast.conf - Math.max(...confPrev) : NaN;
+
+  // triggers: the mapping week (7 days from start_date; without one, everything logged before the quit date)
+  const mapRows = start ? log.filter(r => r.k >= start && r.k < addDaysK(start, 7)) : log.filter(r => !quit || r.k < quit);
+  const tc = {}; mapRows.forEach(r => r.trig.forEach(t => { tc[t] = (tc[t] || 0) + 1; }));
+  const mapTriggers = Object.entries(tc).sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ t, n }));
+  const mapCigs = mapRows.filter(r => ok(r.cigs));
+
+  // alerts for the coach
+  const alerts = [];
+  const allTrig = [...new Set(log.flatMap(r => r.trig))];
+  for (const t of allTrig) {
+    const run = end => [0, 1, 2].every(i => { const r = byDay[addDaysK(end, -i)]; return r && r.trig.includes(t); });
+    if (run(today) || run(yest)) alerts.push({ type: 'trigger', text: `אותו טריגר 3 ימים ברצף: ${t}` });
+  }
+  if (slipToday || slipYesterday) alerts.push({ type: 'slip', text: slipToday && slipYesterday ? 'מעידה יומיים ברצף' : `מעידה ${slipToday ? 'היום' : 'אתמול'}`, msg: HABIT_SLIP_MSG });
+  if (ok(confDrop) && confDrop <= -2) alerts.push({ type: 'confidence', text: `ירידה בביטחון: ${confLast.conf} (לפני כן עד ${Math.max(...confPrev)})` });
+
+  // body: 14 days before the quit date vs since (HRV: the last 7 days)
+  const dr = (h.daily || []).map(r => ({ k: isoK(r.date), rhr: num(r.resting_hr), hrv: num(r.hrv_last_night_ms), sleep: num(r.sleep_score) })).filter(r => r.k);
+  const av = (rows, key) => { const v = rows.map(r => r[key]).filter(x => ok(x) && x > 0); return { v: mean(v), n: v.length }; };
+  let bodyRows = [];
+  if (quitOn) {
+    const pre = dr.filter(r => r.k < quit && r.k >= addDaysK(quit, -14)), post = dr.filter(r => r.k >= quit && r.k <= today);
+    const post7 = post.filter(r => r.k > addDaysK(today, -7));
+    const row = (key, label, unit, better, b, a, dig = 0) => ({ key, label, unit, better, before: b.v, after: a.v, nB: b.n, nA: a.n, dig });
+    const vo = (h.benchmarks || []).map(r => ({ k: isoK(r.date), v: num(r.vo2max) })).filter(r => r.k && ok(r.v)).sort((a, b) => a.k < b.k ? -1 : 1);
+    const voB = vo.filter(r => r.k < quit).slice(-1)[0], voA = vo.filter(r => r.k >= quit).slice(-1)[0];
+    const wt = (h.body || []).map(r => ({ k: isoK(r.date), v: num(r.weight_kg) })).filter(r => r.k && ok(r.v) && r.v > 0);
+    const wtLast = wt.filter(r => r.k < quit).sort((x, y) => x.k < y.k ? -1 : 1).slice(-1)[0]; // no weigh-in in the 30 days before: the last one before
+    const run = steadyRunHR(h.activities, quit);
+    bodyRows = [
+      row('rhr', 'דופק במנוחה', 'bpm', -1, av(pre, 'rhr'), av(post, 'rhr')),
+      row('hrv', 'HRV · ממוצע 7 ימים', 'ms', 1, av(pre, 'hrv'), av(post7.length ? post7 : post, 'hrv')),
+      row('vo2', 'VO2max', '', 1, { v: voB ? voB.v : NaN, n: voB ? 1 : 0 }, { v: voA ? voA.v : NaN, n: voA ? 1 : 0 }, 1),
+      row('sleep', 'ציון שינה', '', 1, av(pre, 'sleep'), av(post, 'sleep')),
+      row('weight', 'משקל', 'ק"ג', 0, (x => x.n ? x : { v: wtLast ? wtLast.v : NaN, n: wtLast ? 1 : 0 })(av(wt.filter(r => r.k < quit && r.k >= addDaysK(quit, -30)), 'v')), av(wt.filter(r => r.k >= quit), 'v'), 1),
+      row('run', 'דופק בריצה בקצב קבוע', 'bpm', -1, { v: run.before, n: run.nB }, { v: run.after, n: run.nA }),
+    ];
+    bodyRows.runPace = run.pace;
+  }
+  const sleepRow = bodyRows.find(r => r.key === 'sleep');
+  const sleepDown = !!sleepRow && ok(sleepRow.before) && ok(sleepRow.after) && sleepRow.after < sleepRow.before - 1;
+
+  // your own experiment: the night's HRV after a day of 0–1 / 2–3 / 4+ cigarettes (Garmin dates the night by the morning it ends)
+  const hrvBy = {}; dr.forEach(r => { if (ok(r.hrv) && r.hrv > 0) hrvBy[r.k] = r.hrv; });
+  const groups = [['0–1', 0, 1], ['2–3', 2, 3], ['4+', 4, 999]].map(([label, a, b]) => ({ label, a, b, v: [] }));
+  log.forEach(r => { if (!ok(r.cigs)) return; const v = hrvBy[addDaysK(r.k, 1)]; if (!ok(v)) return; const g = groups.find(g => r.cigs >= g.a && r.cigs <= g.b); if (g) g.v.push(v); });
+  const experiment = { groups: groups.map(g => ({ label: g.label, n: g.v.length, avg: mean(g.v) })), ready: groups.every(g => g.v.length >= 3) };
+
+  // per-day series for the coach's chart: from the mapping week (or 3 weeks back), at most 60 days
+  let from = start || (log[0] && log[0].k) || addDaysK(today, -20);
+  if (daysBetweenK(from, today) > 59) from = addDaysK(today, -59);
+  const series = [];
+  for (let k = from; k <= today; k = addDaysK(k, 1)) { const r = byDay[k]; series.push({ k, cigs: r ? r.cigs : NaN, urges: r ? r.urges : NaN }); }
+
+  const ifThens = ['if_then_1', 'if_then_2', 'if_then_3'].map(f => p[f]).filter(Boolean);
+  const medical = { maccabi: p.maccabi_program || '', meds: p.meds_with_doctor || '' };
+  return {
+    p, today, start, quit, quitOn, phase, quitWeek, daysToQuit, freeDays, freeFrom, lastSlip, daysSinceQuit, freeLogged, slipToday, slipYesterday,
+    log, byDay, todayLog: byDay[today] || null, urges7, cigs7, ifthen7, confLast, confTrend, confDrop, mapRows, mapCigs, mapTriggers,
+    alerts, bodyRows, sleepDown, experiment, series, ifThens, medical, lastLog: log.length ? log[log.length - 1].k : '',
+  };
+}
+</script>
+
+<script>
+/* ===================== Habits (habits to break: quitting smoking) ===================== */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let H = null, APP_URL = '';
+const habitInput = () => ({ ...D.habits, daily: D.daily, activities: D.activities, body: D.body, benchmarks: D.benchmarks });
+
+function renderHabits(data) {
+  prepare(data);
+  APP_URL = data.appUrl || '';
+  $('#loading').style.display = 'none';
+  $('#date').textContent = new Date().toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (!data.habits) { $('#nohabits').style.display = ''; $('#app').style.display = 'none'; return; }
+  $('#app').style.display = '';
+  H = habitStats(habitInput());
+  [hHero, hPlan, hBody, hXp, hAhead].forEach(fn => { try { fn(); } catch (e) { console.error(fn.name, e); } });
+  $('#openCi').textContent = H.todayLog ? '✓ הצ\'ק-אין של היום · עריכה' : 'צ\'ק-אין · 10 שניות';
+  if (sessionStorage.getItem('habits_open')) { sessionStorage.removeItem('habits_open'); openCheckin(); }
+}
+
+function hHero() {
+  const phases = HABIT_PHASES.map((l, i) => `<div class="${i <= H.phase ? 'on' : ''} ${i === H.phase ? 'now' : ''}"><i></i>${l}</div>`).join('');
+  let main, rule = '';
+  if (H.quitOn) {
+    main = `<div class="k">${H.lastSlip ? 'ימים בלי עישון ברצף הנוכחי' : 'ימים בלי עישון'}</div><div class="v num">${H.freeDays}</div>
+      <div class="s">${H.freeLogged} ימים בלי סיגריה מאז ההפסקה · שבוע ${H.quitWeek}</div>`;
+    if (H.slipToday) rule = `<div class="rule hot">היום הייתה מעידה, וזה חלק מהדרך של רוב מי שמפסיק. <b>חוזרים ל-0 תוך 24 שעות:</b> מחר הוא יום 1.</div>`;
+    else if (H.slipYesterday) rule = `<div class="rule hot">אתמול הייתה מעידה. <b>לא מפספסים פעמיים:</b> היום חוזרים, וכל יום נקי נספר מחדש.</div>`;
+    else rule = `<div class="rule">הכלל שלנו: אם הייתה מעידה, <b>חוזרים ל-0 תוך 24 שעות.</b> מעידה אחת לא מוחקת את מה שבנית.</div>`;
+  } else {
+    const k = H.phase === 0 ? 'שבוע המיפוי' : 'שלב ההכנה';
+    main = `<div class="k">${k}</div>${ok(H.daysToQuit) ? `<div class="v num">${H.daysToQuit}</div><div class="u">ימים להפסקה</div>` : '<div class="u" style="margin-top:8px">תאריך ההפסקה עוד לא נקבע</div>'}
+      <div class="s">${H.phase === 0 ? 'השבוע <b>מעשנים כרגיל ורק רושמים</b>: כמה, ומה הפעיל את הרצון. ככה נבנה תוכנית שמתאימה לך.' : 'בונים את תוכניות האם-אז לטריגרים שמצאנו, ומתכוננים ליום ההפסקה.'}</div>`;
+  }
+  $('#hero').innerHTML = main + `<div class="phase">${phases}</div>` + rule;
+}
+
+function hPlan() {
+  const p = H.p, items = [['הלמה שלי', p.why], ...H.ifThens.map(t => ['אם-אז', t])].filter(x => x[1]);
+  $('#plan').style.display = items.length ? '' : 'none';
+  $('#plan').innerHTML = `<div class="h"><b>התוכנית שלי</b></div>` + items.map(([l, v]) => `<div><small>${l}</small>${esc(v)}</div>`).join('');
+}
+
+const fmtV = (v, dig) => ok(v) ? (dig ? r1(v) : Math.round(v)).toLocaleString('he-IL') : '–';
+function arrow(r) {
+  if (!ok(r.before) || !ok(r.after)) return '<span class="eq">·</span>';
+  const d = r.after - r.before, small = Math.abs(d) < (r.dig ? 0.3 : 1);
+  if (small) return '<span class="eq" title="ללא שינוי">＝</span>';
+  if (!r.better) return `<span class="eq">${d > 0 ? '↑' : '↓'}</span>`;
+  return `<span class="${d * r.better > 0 ? 'up' : 'dn'}">${d > 0 ? '↑' : '↓'}</span>`;
+}
+function hBody() {
+  if (!H.quitOn) {
+    $('#body').innerHTML = `<div class="h"><b>מה השתנה בגוף מאז ההפסקה</b></div><div class="empty">יופיע מיום ההפסקה: דופק במנוחה, HRV, VO2max וציון שינה, מול 14 הימים שלפניה. הנתונים מגיעים מהשעון לבד.</div>`;
+    return;
+  }
+  const rows = H.bodyRows.filter(r => ['rhr', 'hrv', 'vo2', 'sleep'].includes(r.key));
+  $('#body').innerHTML = `<div class="h"><b>מה השתנה בגוף מאז ההפסקה</b><span>14 יום לפני מול מאז</span></div>
+    <table class="ba"><tr><th></th><th>לפני</th><th>מאז</th><th></th></tr>
+    ${rows.map(r => `<tr><td>${r.label}</td><td>${fmtV(r.before, r.dig)}</td><td>${fmtV(r.after, r.dig)}</td><td>${arrow(r)}</td></tr>`).join('')}</table>
+    ${H.sleepDown ? '<div class="note hot">השינה ירדה: צפוי בשבועות הראשונים, חלק מהגמילה מניקוטין, ולרוב חולף.</div>' : ''}
+    <div class="note">חץ ירוק = שינוי לטובה. VO2max מגיע ממבחני הכושר, כשיש.</div>`;
+}
+
+function hXp() {
+  const g = H.experiment.groups;
+  if (!H.experiment.ready) {
+    $('#xp').innerHTML = `<div class="h"><b>הניסוי האישי שלך</b><span>HRV בלילה מול סיגריות ביום</span></div>
+      <div class="empty">כשיהיו לפחות 3 ימים בכל קבוצה, נראה כאן אם הגוף שלך מתאושש טוב יותר בלילות שאחרי ימים עם פחות סיגריות.</div>
+      <div class="prog" style="margin-top:8px">${g.map(x => `<span>${x.label} סיגריות</span> ${Math.min(x.n, 3)}/3 ${x.n >= 3 ? '✓' : ''}`).join('<br>')}</div>`;
+    return;
+  }
+  const mx = Math.max(...g.map(x => x.avg)), mn = Math.min(...g.map(x => x.avg));
+  $('#xp').innerHTML = `<div class="h"><b>הניסוי האישי שלך</b><span>HRV בלילה שאחרי</span></div>
+    <div class="xp">${g.map(x => `<div><b>${Math.round(x.avg)}</b><i style="height:${Math.max(12, x.avg / mx * 100)}%"></i><span style="margin-top:6px">${x.label} סיגריות</span><span>${x.n} ימים</span></div>`).join('')}</div>
+    <div class="note">${g[0].avg > g[2].avg ? `בלילות שאחרי יום עם 0–1 סיגריות, ה-HRV שלך גבוה ב-${Math.round(g[0].avg - g[2].avg)} ms מאשר אחרי 4 ומעלה.` : `הפער בין הקבוצות קטן (${Math.round(mx - mn)} ms). נמשיך לאסוף.`} מתאם מהנתונים שלך, לא הוכחה.</div>`;
+}
+
+function hAhead() {
+  $('#ahead').innerHTML = `<div class="h"><b>מה צפוי בהמשך</b><span>לפי מחקרים</span></div>
+    <div><small>שבוע 1–4</small>הדופק במנוחה יורד.</div>
+    <div><small>חודש 1–3</small>במחקר, מי שהפסיק שיפר VO2max בכ-2.5 יחידות, ומי שהמשיך לעשן לא השתנה.</div>
+    <div><small>לטווח ארוך</small>הכושר של מעשנים לשעבר משתווה לזה של מי שמעולם לא עישן.</div>`;
+}
+
+/* ---------- check-in ---------- */
+function openS(id) { $('#scrim').classList.add('on'); $(id).classList.add('on'); }
+function closeS() { $('#scrim').classList.remove('on'); $$('.sheet').forEach(s => s.classList.remove('on')); }
+$('#scrim').onclick = closeS;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 2500); }
+
+let CI = {}, ciDate = '';
+function ciPaint() {
+  $('#vCig').textContent = CI.cigarettes; $('#vUrg').textContent = CI.urges_resisted;
+  $$('#ciTrig button').forEach(b => b.classList.toggle('on', CI.trig.includes(b.dataset.v)));
+  $$('#ciIfOpts button').forEach(b => b.classList.toggle('on', b.dataset.v === CI.ifthen_used));
+  $('#ciConf').value = CI.confidence_0_10; $('#ciConfV').textContent = CI.confidence_0_10;
+}
+function loadCi(date) {
+  ciDate = date;
+  const r = (D.habits.log || []).find(x => isoK(x.date) === date) || {};
+  const n = v => ok(num(v)) ? num(v) : 0;
+  const lastConf = H.confLast ? H.confLast.conf : 5;
+  CI = { cigarettes: n(r.cigarettes), urges_resisted: n(r.urges_resisted), trig: String(r.triggers || '').split(/[,،]/).map(s => s.trim()).filter(Boolean),
+    ifthen_used: r.ifthen_used || '', confidence_0_10: ok(num(r.confidence_0_10)) ? num(r.confidence_0_10) : lastConf, craving_0_10: r.craving_0_10 || '' };
+  const y = addDaysK(localDay(), -1);
+  $('#ciDay').innerHTML = [[localDay(), 'היום'], [y, 'אתמול']].map(([d, l]) => `<button data-v="${d}" class="${d === date ? 'on' : ''}">${l}</button>`).join('');
+  $$('#ciDay button').forEach(b => b.onclick = () => loadCi(b.dataset.v));
+  const mine = String(H.p.top_triggers || '').split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  const trig = [...new Set([...mine, ...HABIT_TRIGGERS, ...CI.trig])];
+  $('#ciTrig').innerHTML = trig.map(t => `<button data-v="${esc(t)}">${esc(t)}</button>`).join('');
+  $$('#ciTrig button').forEach(b => b.onclick = () => { const t = b.dataset.v; CI.trig = CI.trig.includes(t) ? CI.trig.filter(x => x !== t) : [...CI.trig, t]; ciPaint(); });
+  $('#ciIf').style.display = H.ifThens.length ? '' : 'none';
+  $('#ciNote').value = r.note || ''; $('#ciMsg').textContent = '';
+  ciPaint();
+}
+$$('.step button').forEach(b => b.onclick = () => { const k = b.dataset.s; CI[k] = Math.max(0, Math.min(99, CI[k] + +b.dataset.d)); ciPaint(); });
+$$('#ciIfOpts button').forEach(b => b.onclick = () => { CI.ifthen_used = CI.ifthen_used === b.dataset.v ? '' : b.dataset.v; ciPaint(); });
+$('#ciConf').oninput = () => { CI.confidence_0_10 = +$('#ciConf').value; $('#ciConfV').textContent = CI.confidence_0_10; };
+function openCheckin() { loadCi(localDay()); openS('#ciSheet'); }
+$('#openCi').onclick = openCheckin;
+$('#ciSave').onclick = () => {
+  const o = { date: ciDate, cigarettes: String(CI.cigarettes), urges_resisted: String(CI.urges_resisted), triggers: CI.trig.join(', '),
+    ifthen_used: CI.ifthen_used, craving_0_10: String(CI.craving_0_10 || ''), confidence_0_10: String(CI.confidence_0_10), note: $('#ciNote').value.trim() };
+  const btn = $('#ciSave'); btn.disabled = true; btn.textContent = 'שומר…';
+  google.script.run
+    .withSuccessHandler(() => {
+      D.habits.log = (D.habits.log || []).filter(r => isoK(r.date) !== ciDate).concat(o);
+      btn.disabled = false; btn.textContent = 'שמירה'; closeS();
+      const quitOn = H.quitOn && ciDate >= H.quit;
+      toast(!quitOn ? 'נשמר ✓ כל רישום עוזר לתוכנית' : +o.cigarettes > 0 ? 'נשמר ✓ חוזרים ל-0 תוך 24 שעות' : 'נשמר ✓ עוד יום נקי');
+      renderHabits(D);
+    })
+    .withFailureHandler(e => { btn.disabled = false; btn.textContent = 'שמירה'; $('#ciMsg').textContent = 'לא נשמר: ' + e.message; $('#ciMsg').className = 'msg err'; })
+    .submitHabitLog(o);
+};
+
+$('#home').onclick = e => { e.preventDefault(); if (window.PWA_ROUTES) location.href = PWA_ROUTES.home; else if (APP_URL) window.top.location.href = APP_URL; };
+
+/* ===================== start ===================== */
+if (typeof google !== 'undefined' && google.script && google.script.run) {
+  google.script.run.withSuccessHandler(renderHabits).withFailureHandler(e => { $('#loading').textContent = 'שגיאה בטעינה: ' + e.message; }).getDashboardData();
+} else if (window.__DATA__) {
+  renderHabits(window.__DATA__);
+}
+</script>
+</body>
+</html>
